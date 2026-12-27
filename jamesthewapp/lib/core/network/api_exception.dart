@@ -5,37 +5,29 @@ class ApiException implements Exception {
   ApiException({required this.message, this.statusCode});
 
   @override
-  String toString() {
-    return message;
-  }
+  String toString() => message;
 }
 
 class BadRequestException extends ApiException {
-  BadRequestException({String message = 'Invalid request', int? statusCode})
-    : super(message: message, statusCode: statusCode);
+  BadRequestException({super.message = 'Invalid request', super.statusCode});
 }
 
 class UnauthorizedException extends ApiException {
-  UnauthorizedException({String message = 'Unauthorized access or session expired', int? statusCode})
-    : super(message: message, statusCode: statusCode);
+  UnauthorizedException({super.message = 'Unauthorized access or session expired', super.statusCode});
 }
 
 class ForbiddenException extends ApiException {
-  ForbiddenException({String message = 'Access denied', int? statusCode})
-    : super(message: message, statusCode: statusCode);
+  ForbiddenException({super.message = 'Access denied', super.statusCode});
 }
 
 class NotFoundException extends ApiException {
-  NotFoundException({String message = 'Resource not found', int? statusCode})
-    : super(message: message, statusCode: statusCode);
+  NotFoundException({super.message = 'Resource not found', super.statusCode});
 }
 
 class ServerException extends ApiException {
-  ServerException({String message = 'Internal server error', int? statusCode})
-    : super(message: message, statusCode: statusCode);
+  ServerException({super.message = 'Internal server error', super.statusCode});
 }
 
 class NetworkException extends ApiException {
-  NetworkException({String message = 'No internet connection'})
-    : super(message: message);
+  NetworkException({super.message = 'No internet connection'});
 }
