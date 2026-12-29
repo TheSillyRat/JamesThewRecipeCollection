@@ -1,0 +1,186 @@
+export type LangCode = 'en' | 'vi';
+
+export const STRINGS = {
+  en: {
+    navFreeRecipes: 'Free Recipes',
+    navAllRecipes: 'All Recipes',
+    navTips: 'Tips',
+    navAnnouncements: 'Announcements',
+    navAdminPortal: 'Admin Portal',
+    navContestsJudging: 'Contests & Judging',
+    navMyKitchen: 'My Kitchen',
+    login: 'Login',
+    joinMembership: 'Join Membership · $10/mo',
+    switchRole: 'Switch Role',
+    retry: 'Retry',
+    cancel: 'Cancel',
+    save: 'Save Changes',
+    edit: 'Edit',
+    delete: 'Delete',
+    view: 'View',
+    all: 'All',
+    free: 'FREE',
+    membersOnly: 'MEMBERS ONLY',
+    fallbackEn: 'Original in English',
+    fallbackVi: 'Original in Vietnamese',
+
+    // W02 Catalog
+    catalogKicker: 'CULINARY ARCHIVE · ALL CATEGORIES',
+    catalogTitle: 'Recipes & Tested Hotel Formulas',
+    searchRecipesHint: 'Search by dish, ingredient, or technique...',
+    filterFreeOnly: 'Free Only',
+    filterPremiumOnly: 'Members-Only',
+    guestCatalogBanner:
+      'Guest View: Free recipes open in full. Unlock all Members-Only formulas and community recipes for $10/month or $100/year.',
+    expiredCatalogBanner:
+      'Your membership has expired. Renew at $10/month or $100/year to restore Members-Only access.',
+    loadMoreRecipes: 'Load More Recipes',
+    endOfCatalog: 'You have reached the end of the culinary archive',
+    backToCatalog: 'Back to Recipes',
+    printRecipeCard: 'Print Recipe Card (A4)',
+    chefNote: "CHEF JAMES'S NOTE",
+    ingredients: 'Ingredients',
+    procedure: 'Cooking Procedure',
+    servings: 'Servings',
+    previewIngredients: 'Preview Ingredients',
+    unlockTitle: 'Get Full Access to Every Hotel Recipe & Culinary Tip',
+    unlockCta: 'Unlock · $10/mo or $100/yr',
+    alreadyMemberSignIn: 'Already a Member? Sign In',
+
+    // W05 Tips
+    tipsKicker: 'CHEF TECHNIQUES & KITCHEN SHORTCUTS',
+    tipsTitle: 'Culinary Tips & Prep Wisdom',
+    searchTipsHint: 'Search tips by title or technique...',
+    myTipsTab: 'My Tips',
+    newTip: '+ Post New Tip',
+    editTip: 'Edit Cooking Tip',
+    createTipTitle: 'Post New Cooking Tip',
+    yourTipBadge: 'Your Tip',
+    deleteTipTitle: 'Delete Cooking Tip?',
+    deleteTipConfirm: 'This permanently deletes this cooking tip and all bilingual translations.',
+    signInToPostTip: 'Sign in as a Member or Admin to publish and manage cooking tips.',
+
+    // W07 Announcements
+    announcementsKicker: 'OFFICIAL RESULTS · SELECTED BY CHEF JAMES THEW',
+    announcementsTitle: 'Contest Announcements & Winners',
+    winnerAnnouncedBadge: 'WINNER ANNOUNCED · FIRST PLACE',
+    previousEditions: 'Previous Contest Editions',
+    liveSyncNotice: 'Live sync: New official winner just published from Contest Admin!',
+
+    // W09 Profile
+    profileTitle: 'Member Profile & My Kitchen',
+    editProfileInline: 'Edit Profile Inline',
+    myTipsCrud: 'My Cooking Tips (CRUD)',
+    billingHistory: 'Billing History & Receipts',
+    saveProfile: 'Save Profile Changes',
+    profileSaved: 'Profile saved and synchronized across the studio.',
+    guestHubTitle: 'Cook With Chef James',
+    guestHubDesc:
+      'Unlock every five-star hotel formula, publish your own culinary tips, and manage your kitchen profile.',
+
+    // W14 Contest Admin
+    adminSidebarLabel: 'CHEF JAMES ADMIN',
+    contestAdminTitle: 'Contest Management & Judging Panel',
+    createContest: '+ New Contest',
+    editContest: 'Edit Contest',
+    openJudging: 'Open Judging Panel',
+    backToContests: 'All Contests',
+    selectWinnerPublish: 'Select Winner & Publish Announcement',
+    adminRequiredTitle: 'Admin Portal Access Required',
+    adminRequiredDesc:
+      'Only Chef James Thew (Admin) can create/remove contests, run the contest state machine, score entries, and publish official winners.',
+    switchToAdmin: 'Switch to Admin (Chef James)',
+  },
+  vi: {
+    navFreeRecipes: 'Công thức Free',
+    navAllRecipes: 'Tất cả công thức',
+    navTips: 'Mẹo bếp',
+    navAnnouncements: 'Thông báo',
+    navAdminPortal: 'Cổng Quản trị',
+    navContestsJudging: 'Cuộc thi & Chấm giải',
+    navMyKitchen: 'Bếp của tôi',
+    login: 'Đăng nhập',
+    joinMembership: 'Đăng ký · $10/tháng',
+    switchRole: 'Đổi vai trò',
+    retry: 'Thử lại',
+    cancel: 'Hủy',
+    save: 'Lưu thay đổi',
+    edit: 'Sửa',
+    delete: 'Xóa',
+    view: 'Xem',
+    all: 'Tất cả',
+    free: 'FREE',
+    membersOnly: 'MEMBERS ONLY',
+    fallbackEn: 'Bản gốc tiếng Anh',
+    fallbackVi: 'Bản gốc tiếng Việt',
+
+    // W02 Catalog
+    catalogKicker: 'KHO CÔNG THỨC · TẤT CẢ CHUYÊN MỤC',
+    catalogTitle: 'Công Thức & Bí Quyết Bếp Khách Sạn 5 Sao',
+    searchRecipesHint: 'Tìm theo tên món, nguyên liệu hoặc kỹ thuật...',
+    filterFreeOnly: 'Miễn phí',
+    filterPremiumOnly: 'Thành viên',
+    guestCatalogBanner:
+      'Chế độ Khách: Xem trọn vẹn món FREE. Mở khóa toàn bộ công thức Thành viên chỉ với $10/tháng hoặc $100/năm.',
+    expiredCatalogBanner:
+      'Gói thành viên đã hết hạn. Gia hạn $10/tháng hoặc $100/năm để mở khóa lại công thức độc quyền.',
+    loadMoreRecipes: 'Tải thêm công thức',
+    endOfCatalog: 'Bạn đã xem hết kho công thức',
+    backToCatalog: 'Quay lại Danh mục',
+    printRecipeCard: 'In Phiếu Công Thức (A4)',
+    chefNote: 'GHI CHÚ CỦA CHEF JAMES',
+    ingredients: 'Nguyên liệu',
+    procedure: 'Các Bước Thực Hiện',
+    servings: 'Khẩu phần',
+    previewIngredients: 'Xem trước nguyên liệu',
+    unlockTitle: 'Mở Khóa Trọn Bộ Công Thức 5 Sao & Mẹo Bếp',
+    unlockCta: 'Mở khóa · $10/tháng hoặc $100/năm',
+    alreadyMemberSignIn: 'Đã là Thành viên? Đăng nhập',
+
+    // W05 Tips
+    tipsKicker: 'KỸ THUẬT BẾP & MẸO NẤU ĂN',
+    tipsTitle: 'Mẹo Nấu Ăn & Bí Quyết Sơ Chế',
+    searchTipsHint: 'Tìm mẹo theo tiêu đề hoặc kỹ thuật...',
+    myTipsTab: 'Mẹo của tôi',
+    newTip: '+ Đăng mẹo mới',
+    editTip: 'Chỉnh sửa Mẹo bếp',
+    createTipTitle: 'Đăng Mẹo Nấu Ăn Mới',
+    yourTipBadge: 'Bài của bạn',
+    deleteTipTitle: 'Xóa mẹo nấu ăn?',
+    deleteTipConfirm: 'Hành động này sẽ xóa vĩnh viễn bài viết và toàn bộ bản dịch song ngữ.',
+    signInToPostTip: 'Hãy đăng nhập Thành viên hoặc Admin để đăng và quản lý mẹo nấu ăn.',
+
+    // W07 Announcements
+    announcementsKicker: 'KẾT QUẢ CHÍNH THỨC · DO CHEF JAMES THEW CHẤM GIẢI',
+    announcementsTitle: 'Thông Báo Cuộc Thi & Bảng Vàng Quán Quân',
+    winnerAnnouncedBadge: 'CÔNG BỐ QUÁN QUÂN · GIẢI NHẤT',
+    previousEditions: 'Các Mùa Thi Trước',
+    liveSyncNotice: 'Đồng bộ tức thì: Quán quân mới vừa được công bố từ Cổng Quản trị!',
+
+    // W09 Profile
+    profileTitle: 'Hồ Sơ Thành Viên & Bếp Của Tôi',
+    editProfileInline: 'Chỉnh Sửa Hồ Sơ Trực Tiếp',
+    myTipsCrud: 'Mẹo Nấu Ăn Của Tôi (CRUD)',
+    billingHistory: 'Lịch Sử Hóa Đơn & Thanh Toán',
+    saveProfile: 'Lưu Thay Đổi Hồ Sơ',
+    profileSaved: 'Đã cập nhật hồ sơ và đồng bộ toàn hệ thống.',
+    guestHubTitle: 'Nấu Ăn Cùng Chef James',
+    guestHubDesc:
+      'Mở khóa toàn bộ công thức khách sạn 5 sao, đăng mẹo bếp cá nhân và quản lý hồ sơ thành viên.',
+
+    // W14 Contest Admin
+    adminSidebarLabel: 'QUẢN TRỊ CHEF JAMES',
+    contestAdminTitle: 'Quản Lý Cuộc Thi & Bảng Chấm Giải',
+    createContest: '+ Tạo cuộc thi',
+    editContest: 'Sửa cuộc thi',
+    openJudging: 'Mở Bảng Chấm Bài',
+    backToContests: 'Danh sách cuộc thi',
+    selectWinnerPublish: 'Chọn Quán Quân & Công Bố',
+    adminRequiredTitle: 'Khu Vực Dành Riêng Cho Admin',
+    adminRequiredDesc:
+      'Chỉ tài khoản Quản trị (Chef James Thew) mới có quyền tạo/xóa cuộc thi, chuyển trạng thái State Machine, chấm điểm và công bố quán quân.',
+    switchToAdmin: 'Chuyển sang Admin (Chef James)',
+  },
+} as const;
+
+export type AppStringSet = (typeof STRINGS)[LangCode];
