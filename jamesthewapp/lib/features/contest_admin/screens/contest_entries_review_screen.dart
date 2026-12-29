@@ -30,7 +30,7 @@ class _ContestEntriesReviewScreenState extends State<ContestEntriesReviewScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.bgCanvas,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _EntryJudgingSheet(
         contest: latestContest,
         entry: entry,
@@ -56,29 +56,43 @@ class _ContestEntriesReviewScreenState extends State<ContestEntriesReviewScreen>
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Figma W14 header summary banner
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.bgParchment,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.borderHairline),
+                color: AppColors.bgGoldCard,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.borderGoldSoft),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
+                  Row(
                     children: [
+                      Expanded(
+                        child: Text(
+                          s.isVi ? 'BẢNG CHẤM THI · CHEF JAMES' : 'CONTEST JUDGING PANEL',
+                          style: AppTypography.kicker(color: AppColors.accentBrass),
+                        ),
+                      ),
                       EditorialBadge.contestStatus(latestContest.status),
-                      EditorialBadge(label: '${state.entries.length} ENTRIES', tone: EditorialBadgeTone.neutral),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(latestContest.title, style: AppTypography.serifLg()),
-                  if (latestContest.prizeInfo != null) ...[
-                    const SizedBox(height: 4),
-                    Text(latestContest.prizeInfo!, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5)),
+                  const SizedBox(height: 4),
+                  Text(
+                    s.isVi
+                        ? '${state.entries.length} bài dự thi · Chấm song song Khách & Thành viên'
+                        : '${state.entries.length} entries submitted · Reviewing Guest & Member entries side-by-side',
+                    style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
+                  ),
+                  if (latestContest.prizeInfo != null && latestContest.prizeInfo!.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${s.isVi ? 'Giải thưởng' : 'Prize'}: ${latestContest.prizeInfo!}',
+                      style: AppTypography.uiLabel(color: AppColors.accentBrass),
+                    ),
                   ],
                 ],
               ),
@@ -121,57 +135,66 @@ class _EntryRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(
           color: entry.isWinner ? AppColors.accentBrass : AppColors.borderHairline,
-          width: entry.isWinner ? 1.8 : 1,
+          width: entry.isWinner ? 1.6 : 1,
         ),
       ),
-      color: entry.isWinner ? AppColors.accentBrassTint : AppColors.bgSurface,
+      color: entry.isWinner ? AppColors.bgGoldCard : AppColors.bgSurface,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              EditorialImage(imageUrl: entry.imageUrl, width: 84, height: 84, borderRadius: BorderRadius.circular(6)),
+              EditorialImage(imageUrl: entry.imageUrl, width: 76, height: 76, borderRadius: BorderRadius.circular(12)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                    // Figma W14 entrant top line: role left, score right
+                    Row(
                       children: [
-                        EditorialBadge(
-                          label: entry.isGuest ? 'GUEST ENTRANT' : 'SITE MEMBER',
-                          tone: entry.isGuest ? EditorialBadgeTone.free : EditorialBadgeTone.neutral,
+                        Expanded(
+                          child: Text(
+                            entry.isGuest ? 'GUEST ENTRANT' : 'SITE MEMBER',
+                            style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
+                          ),
                         ),
                         if (entry.totalScore != null)
-                          EditorialBadge(label: '${entry.totalScore}/30', tone: EditorialBadgeTone.terracotta)
+                          Text(
+                            '${entry.totalScore} / 30',
+                            style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 12),
+                          )
                         else
                           const EditorialBadge(label: 'UNSCORED', tone: EditorialBadgeTone.warning),
-                        if (entry.isWinner)
-                          const EditorialBadge(
-                            label: 'WINNER',
-                            tone: EditorialBadgeTone.paid,
-                            icon: Icons.emoji_events_outlined,
-                          ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(entry.title, style: AppTypography.serifMd()),
+                    const SizedBox(height: 5),
+                    Text(entry.title, style: AppTypography.serifMd().copyWith(fontSize: 16)),
                     const SizedBox(height: 3),
                     Text(
                       '${entry.participantName}${entry.participantEmail != null ? ' · ${entry.participantEmail}' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
                     ),
+                    if (entry.isWinner) ...[
+                      const SizedBox(height: 6),
+                      const EditorialBadge(
+                        label: 'WINNER ANNOUNCED',
+                        tone: EditorialBadgeTone.terracottaSolid,
+                        icon: Icons.emoji_events_outlined,
+                      ),
+                    ],
                   ],
                 ),
               ),
+              const SizedBox(width: 4),
               const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
             ],
           ),
@@ -253,19 +276,25 @@ class _EntryJudgingSheetState extends State<_EntryJudgingSheet> {
     final published = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bgCanvas,
+        backgroundColor: AppColors.bgSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Publish Official Winner (EN & VI)', style: AppTypography.serifMd()),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(controller: headlineEnCtrl, decoration: const InputDecoration(labelText: 'Announcement Headline (EN) *')),
+              const EditorialFieldLabel('Announcement Headline (EN) *'),
+              TextField(controller: headlineEnCtrl),
               const SizedBox(height: 10),
-              TextField(controller: notesEnCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Chef James Commentary (EN) *')),
+              const EditorialFieldLabel('Chef James Commentary (EN) *'),
+              TextField(controller: notesEnCtrl, maxLines: 3),
               const SizedBox(height: 10),
-              TextField(controller: headlineViCtrl, decoration: const InputDecoration(labelText: 'Tiêu đề công bố (VI)')),
+              const EditorialFieldLabel('Tiêu đề công bố (VI)'),
+              TextField(controller: headlineViCtrl),
               const SizedBox(height: 10),
-              TextField(controller: notesViCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Lời bình của Chef James (VI)')),
+              const EditorialFieldLabel('Lời bình của Chef James (VI)'),
+              TextField(controller: notesViCtrl, maxLines: 3),
             ],
           ),
         ),
@@ -318,7 +347,7 @@ class _EntryJudgingSheetState extends State<_EntryJudgingSheet> {
     final e = widget.entry;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.88,
+      initialChildSize: 0.9,
       maxChildSize: 0.96,
       minChildSize: 0.55,
       expand: false,
@@ -328,27 +357,42 @@ class _EntryJudgingSheetState extends State<_EntryJudgingSheet> {
         children: [
           const SheetDragHandle(),
           const SizedBox(height: 14),
-          EditorialImage(imageUrl: e.imageUrl, width: double.infinity, height: 185, borderRadius: BorderRadius.circular(8)),
-          const SizedBox(height: 12),
-          Text(
-            'SELECTED ENTRY #ENTRY-${e.id.toString().padLeft(4, '0')} · ${e.participantRoleLabel}',
-            style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10.5),
-          ),
-          const SizedBox(height: 4),
-          Text(e.title, style: AppTypography.serifLg()),
-          const SizedBox(height: 4),
-          Text(
-            [e.participantName, e.participantEmail, e.participantPhone].whereType<String>().join(' · '),
-            style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
-          ),
-          const SizedBox(height: 12),
-          if (e.parsedIngredients.isNotEmpty || e.parsedSteps.isNotEmpty || (e.tipContent?.isNotEmpty ?? false))
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+          // Figma W14 Entry Header Card
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      EditorialImage(imageUrl: e.imageUrl, width: 92, height: 92, borderRadius: BorderRadius.circular(12)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'SELECTED ENTRY #ENTRY-${e.id.toString().padLeft(4, '0')} · ${e.participantRoleLabel.toUpperCase()}',
+                              style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 9.5),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(e.title, style: AppTypography.serifLg().copyWith(fontSize: 18)),
+                            const SizedBox(height: 4),
+                            Text(
+                              [e.participantName, e.participantEmail, e.participantPhone].whereType<String>().join(' · '),
+                              style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (e.parsedIngredients.isNotEmpty || e.parsedSteps.isNotEmpty || (e.tipContent?.isNotEmpty ?? false)) ...[
+                    const SizedBox(height: 12),
+                    const Divider(),
+                    const SizedBox(height: 10),
                     if (e.parsedIngredients.isNotEmpty) ...[
                       Text('Ingredients', style: AppTypography.uiLabel()),
                       const SizedBox(height: 4),
@@ -368,75 +412,89 @@ class _EntryJudgingSheetState extends State<_EntryJudgingSheet> {
                       Text(e.tipContent!, style: AppTypography.uiBody(fontSize: 13.5)),
                     ],
                   ],
-                ),
+                ],
               ),
             ),
+          ),
           const SizedBox(height: 14),
+          // Figma W14 4-Column Score Bar
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             decoration: BoxDecoration(
               color: AppColors.bgParchment,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.borderHairline),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('JUDGING RUBRIC (3 CRITERIA)', style: AppTypography.kicker()),
-                    Text('$_total / 30', style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 18)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _ScoreSlider(label: 'Taste & Balance', value: _taste, enabled: _canJudge, onChanged: (v) => setState(() => _taste = v)),
-                _ScoreSlider(label: 'Creativity', value: _creativity, enabled: _canJudge, onChanged: (v) => setState(() => _creativity = v)),
-                _ScoreSlider(label: 'Presentation', value: _presentation, enabled: _canJudge, onChanged: (v) => setState(() => _presentation = v)),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _notesCtrl,
-                  enabled: _canJudge,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Chef Judge Notes',
-                    hintText: 'Write constructive culinary commentary...',
-                  ),
-                ),
-                if (_canJudge) ...[
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: mutating ? null : _saveScore,
-                      child: Text(s.isVi ? 'Lưu điểm chấm ($_total/30)' : 'Save Score ($_total/30)'),
+                _W14ScoreCell(label: 'Taste', score: '$_taste / 10'),
+                _W14ScoreCell(label: 'Creativity', score: '$_creativity / 10'),
+                _W14ScoreCell(label: 'Presentation', score: '$_presentation / 10'),
+                _W14ScoreCell(label: 'TOTAL', score: '$_total / 30', isTotal: true),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('JUDGING RUBRIC (3 CRITERIA)', style: AppTypography.kicker()),
+                  const SizedBox(height: 10),
+                  _ScoreSlider(label: 'Taste & Balance', value: _taste, enabled: _canJudge, onChanged: (v) => setState(() => _taste = v)),
+                  _ScoreSlider(label: 'Creativity', value: _creativity, enabled: _canJudge, onChanged: (v) => setState(() => _creativity = v)),
+                  _ScoreSlider(label: 'Presentation', value: _presentation, enabled: _canJudge, onChanged: (v) => setState(() => _presentation = v)),
+                  const SizedBox(height: 8),
+                  const EditorialFieldLabel('Chef Judge Notes'),
+                  TextField(
+                    controller: _notesCtrl,
+                    enabled: _canJudge,
+                    maxLines: 3,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                      hintText: 'Write constructive culinary commentary...',
                     ),
                   ),
+                  if (_canJudge) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: mutating ? null : _saveScore,
+                        child: Text(s.isVi ? 'Lưu điểm chấm ($_total/30)' : 'Save Score ($_total/30)'),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           if (_canJudge && !widget.contest.isAnnounced) ...[
             const SizedBox(height: 14),
+            // Figma W14 PUBLISH WINNER ANNOUNCEMENT Brass Box
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.accentBrassTint,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.accentBrass, width: 1.5),
+                color: AppColors.bgGoldCard,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.accentBrass, width: 1.4),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('PUBLISH WINNER ANNOUNCEMENT (EN & VI)', style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10.5)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
-                    s.isVi
-                        ? 'Chọn bài này làm Giải Nhất sẽ chuyển cuộc thi sang Announced và đồng bộ tức thì lên trang Vinh danh.'
-                        : 'Selecting this entry transitions the contest to Announced and syncs immediately to Announcements.',
-                    style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
+                    _notesCtrl.text.trim().isNotEmpty
+                        ? '"${_notesCtrl.text.trim()}"'
+                        : (s.isVi
+                            ? 'Chọn bài này làm Giải Nhất sẽ chuyển cuộc thi sang Announced và đồng bộ tức thì lên trang Vinh danh.'
+                            : 'Selecting this entry transitions the contest to Announced and syncs immediately to Announcements.'),
+                    style: AppTypography.chefQuote(color: AppColors.textSecondary, fontSize: 13.5),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -450,6 +508,43 @@ class _EntryJudgingSheetState extends State<_EntryJudgingSheet> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _W14ScoreCell extends StatelessWidget {
+  final String label;
+  final String score;
+  final bool isTotal;
+
+  const _W14ScoreCell({required this.label, required this.score, this.isTotal = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.uiBody(
+              color: isTotal ? AppColors.textPrimary : AppColors.textSecondary,
+              fontSize: 10.5,
+              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            score,
+            style: AppTypography.mono(
+              color: isTotal ? AppColors.accentBrass : AppColors.brandTerracotta,
+              fontSize: isTotal ? 14 : 13,
+            ),
+          ),
         ],
       ),
     );

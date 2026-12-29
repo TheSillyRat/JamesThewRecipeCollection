@@ -140,44 +140,63 @@ class _ContestFormScreenState extends State<ContestFormScreen> {
     final deadlineErr = _validateDeadlines();
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? s.editContest : s.createContest)),
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(_isEdit ? s.editContest : s.createContest),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 14),
+            child: Center(child: EditorialBadge(label: 'ADMIN', tone: EditorialBadgeTone.terracotta)),
+          ),
+        ],
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('CONTEST CONFIGURATION', style: AppTypography.kicker()),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _entryType,
-                            decoration: const InputDecoration(labelText: 'Entry Type'),
-                            items: const [
-                              DropdownMenuItem(value: 'Recipe', child: Text('Recipe')),
-                              DropdownMenuItem(value: 'Tip', child: Text('Cooking Tip')),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const EditorialFieldLabel('Entry Type'),
+                              DropdownButtonFormField<String>(
+                                initialValue: _entryType,
+                                items: const [
+                                  DropdownMenuItem(value: 'Recipe', child: Text('Recipe')),
+                                  DropdownMenuItem(value: 'Tip', child: Text('Cooking Tip')),
+                                ],
+                                onChanged: (v) => setState(() => _entryType = v ?? 'Recipe'),
+                              ),
                             ],
-                            onChanged: (v) => setState(() => _entryType = v ?? 'Recipe'),
                           ),
                         ),
                         if (!_isEdit) ...[
                           const SizedBox(width: 10),
                           Expanded(
-                            child: DropdownButtonFormField<String>(
-                              initialValue: _status,
-                              decoration: const InputDecoration(labelText: 'Initial State'),
-                              items: const [
-                                DropdownMenuItem(value: 'Upcoming', child: Text('Upcoming')),
-                                DropdownMenuItem(value: 'Open', child: Text('Open Immediately')),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const EditorialFieldLabel('Initial State'),
+                                DropdownButtonFormField<String>(
+                                  initialValue: _status,
+                                  items: const [
+                                    DropdownMenuItem(value: 'Upcoming', child: Text('Upcoming')),
+                                    DropdownMenuItem(value: 'Open', child: Text('Open Now')),
+                                  ],
+                                  onChanged: (v) => setState(() => _status = v ?? 'Upcoming'),
+                                ),
                               ],
-                              onChanged: (v) => setState(() => _status = v ?? 'Upcoming'),
                             ),
                           ),
                         ],
@@ -209,8 +228,8 @@ class _ContestFormScreenState extends State<ContestFormScreen> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: AppColors.statusDangerTint,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.statusDanger),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.borderRoseSoft),
                         ),
                         child: Row(
                           children: [
@@ -228,26 +247,32 @@ class _ContestFormScreenState extends State<ContestFormScreen> {
             const SizedBox(height: 14),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('ENGLISH DETAILS (REQUIRED)', style: AppTypography.kicker()),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    const EditorialFieldLabel('Contest Title (EN) *'),
                     TextFormField(
                       controller: _titleEnCtrl,
-                      decoration: const InputDecoration(labelText: 'Contest Title (EN) *'),
+                      decoration: const InputDecoration(hintText: 'e.g. Summer Citrus & Herb Showcase'),
                       validator: (v) => (v ?? '').trim().isEmpty ? 'English title is required.' : null,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    const EditorialFieldLabel('Rules & Description (EN) *'),
                     TextFormField(
                       controller: _descEnCtrl,
                       maxLines: 3,
-                      decoration: const InputDecoration(labelText: 'Rules & Description (EN) *'),
+                      decoration: const InputDecoration(hintText: 'Describe contest theme, criteria, and rules...'),
                       validator: (v) => (v ?? '').trim().isEmpty ? 'English description is required.' : null,
                     ),
-                    const SizedBox(height: 10),
-                    TextFormField(controller: _prizeEnCtrl, decoration: const InputDecoration(labelText: 'Prize Summary (EN)')),
+                    const SizedBox(height: 12),
+                    const EditorialFieldLabel('Prize Summary (EN)'),
+                    TextFormField(
+                      controller: _prizeEnCtrl,
+                      decoration: const InputDecoration(hintText: 'e.g. \$200 + Signed Cookbook'),
+                    ),
                   ],
                 ),
               ),
@@ -255,24 +280,27 @@ class _ContestFormScreenState extends State<ContestFormScreen> {
             const SizedBox(height: 14),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('TIẾNG VIỆT (TÙY CHỌN)', style: AppTypography.kicker(color: AppColors.accentSage)),
-                    const SizedBox(height: 10),
-                    TextFormField(controller: _titleViCtrl, decoration: const InputDecoration(labelText: 'Tên cuộc thi (VI)')),
-                    const SizedBox(height: 10),
-                    TextFormField(controller: _descViCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Thể lệ & Mô tả (VI)')),
-                    const SizedBox(height: 10),
-                    TextFormField(controller: _prizeViCtrl, decoration: const InputDecoration(labelText: 'Giải thưởng (VI)')),
+                    const SizedBox(height: 12),
+                    const EditorialFieldLabel('Tên cuộc thi (VI)'),
+                    TextFormField(controller: _titleViCtrl, decoration: const InputDecoration(hintText: 'VD: Cuộc thi Đồ uống Mùa Hè')),
+                    const SizedBox(height: 12),
+                    const EditorialFieldLabel('Thể lệ & Mô tả (VI)'),
+                    TextFormField(controller: _descViCtrl, maxLines: 3, decoration: const InputDecoration(hintText: 'Mô tả chủ đề & tiêu chí chấm điểm...')),
+                    const SizedBox(height: 12),
+                    const EditorialFieldLabel('Giải thưởng (VI)'),
+                    TextFormField(controller: _prizeViCtrl, decoration: const InputDecoration(hintText: 'VD: 5.000.000đ + Sách có chữ ký')),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             SizedBox(
-              height: 48,
+              height: 50,
               child: ElevatedButton(
                 onPressed: mutating || deadlineErr != null ? null : _submit,
                 child: mutating
@@ -281,7 +309,7 @@ class _ContestFormScreenState extends State<ContestFormScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : Text(_isEdit ? s.save : s.createContest),
+                    : Text(_isEdit ? '${s.save} →' : '${s.createContest} →'),
               ),
             ),
           ],
@@ -302,12 +330,12 @@ class _DateTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.bgParchment,
-          borderRadius: BorderRadius.circular(6),
+          color: AppColors.bgInputFill,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.borderHairline),
         ),
         child: Column(

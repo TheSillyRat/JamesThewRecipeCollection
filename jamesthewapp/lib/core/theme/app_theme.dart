@@ -4,7 +4,7 @@ import 'app_colors.dart';
 
 abstract final class AppTheme {
   static OutlineInputBorder _inputBorder(Color color, [double width = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -48,14 +48,14 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.borderHairline),
         ),
       ),
       dividerTheme: const DividerThemeData(color: AppColors.borderHairline, thickness: 1, space: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.bgSurface,
+        fillColor: AppColors.bgInputFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         hintStyle: GoogleFonts.beVietnamPro(fontSize: 13.5, color: AppColors.textMuted),
         labelStyle: GoogleFonts.beVietnamPro(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
@@ -63,14 +63,16 @@ abstract final class AppTheme {
         enabledBorder: _inputBorder(AppColors.borderHairline),
         focusedBorder: _inputBorder(AppColors.brandTerracotta, 1.5),
         errorBorder: _inputBorder(AppColors.statusDanger),
+        focusedErrorBorder: _inputBorder(AppColors.statusDanger, 1.5),
+        disabledBorder: _inputBorder(AppColors.borderHairline),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.brandTerracotta,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
           textStyle: GoogleFonts.beVietnamPro(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
       ),
@@ -79,8 +81,8 @@ abstract final class AppTheme {
           foregroundColor: AppColors.textPrimary,
           backgroundColor: AppColors.bgSurface,
           side: const BorderSide(color: AppColors.borderStrong),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
           textStyle: GoogleFonts.beVietnamPro(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
@@ -88,7 +90,7 @@ abstract final class AppTheme {
         backgroundColor: AppColors.textPrimary,
         contentTextStyle: GoogleFonts.beVietnamPro(color: AppColors.bgCanvas, fontSize: 13),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.bgSurface,

@@ -145,141 +145,214 @@ class _TipFormScreenState extends State<TipFormScreen> {
     final mutating = context.watch<TipsProvider>().isMutating;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? s.editTip : s.newTip)),
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(_isEdit ? s.editTip : s.newTip),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Center(
+              child: EditorialBadge(
+                label: auth.isAdmin ? 'CHEF TIP' : 'COMMUNITY',
+                tone: EditorialBadgeTone.neutral,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
+            // Figma M09 pill toggle bar
+            EditorialSegmentedPill(
+              labels: const ['English (EN)', 'Tiếng Việt (VI)'],
+              selectedIndex: _langTab,
+              onChanged: (idx) => setState(() => _langTab = idx),
+            ),
+            const SizedBox(height: 16),
+            // Figma M09 Dish / Cover Photo warm cream box with floating Change pill
             Container(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.bgParchment,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.borderHairline),
+                color: AppColors.bgGoldCard,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.borderGoldSoft),
               ),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: _TabPill(label: 'English (EN)', selected: _langTab == 0, onTap: () => setState(() => _langTab = 0)),
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: _imageUrl != null
+                            ? EditorialImage(imageUrl: _imageUrl, width: double.infinity, height: 168)
+                            : Container(
+                                width: double.infinity,
+                                height: 150,
+                                color: AppColors.bgSurface,
+                                alignment: Alignment.center,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.add_photo_alternate_outlined, size: 30, color: AppColors.accentBrass),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      s.isVi ? 'Chưa chọn ảnh minh họa' : 'No cover photo selected',
+                                      style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12.5),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                      ),
+                      Positioned(
+                        right: 10,
+                        bottom: 10,
+                        child: Row(
+                          children: [
+                            if (_imageUrl != null) ...[
+                              Material(
+                                color: Colors.white.withValues(alpha: 0.94),
+                                borderRadius: BorderRadius.circular(999),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(999),
+                                  onTap: () => setState(() => _imageUrl = null),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    child: Text(
+                                      s.isVi ? 'Gỡ' : 'Clear',
+                                      style: AppTypography.uiLabel(color: AppColors.statusDanger),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Material(
+                              color: Colors.white.withValues(alpha: 0.95),
+                              borderRadius: BorderRadius.circular(999),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: _isUploading ? null : () => _pickAndUploadImage(ImageSource.gallery),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.camera_alt_outlined, size: 14, color: AppColors.textPrimary),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        _isUploading
+                                            ? (s.isVi ? 'Đang tải...' : 'Uploading...')
+                                            : (s.isVi ? 'Đổi ảnh' : 'Change'),
+                                        style: AppTypography.uiLabel(color: AppColors.textPrimary),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: _TabPill(label: 'Tiếng Việt (VI)', selected: _langTab == 1, onTap: () => setState(() => _langTab = 1)),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.image_outlined, size: 13, color: AppColors.textSecondary),
+                      const SizedBox(width: 5),
+                      Text(
+                        s.isVi ? 'Tải ảnh mẹo bếp (JPG, PNG) hoặc chọn ảnh mẫu' : 'Upload cover photo (JPG, PNG) or quick-pick',
+                        style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 52,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _presetImages.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (_, idx) {
+                        final url = _presetImages[idx];
+                        final selected = _imageUrl == url;
+                        return InkWell(
+                          onTap: () => setState(() => _imageUrl = url),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
+                                width: selected ? 2 : 1,
+                              ),
+                            ),
+                            child: EditorialImage(
+                              imageUrl: url,
+                              width: 68,
+                              height: 50,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 14),
-            if (_langTab == 0) ...[
-              TextFormField(
-                controller: _titleEnCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Tip Title (English)',
-                  hintText: 'e.g. Why Salting Onions Early Changes Your Sauce',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _contentEnCtrl,
-                maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Tip Content (English)',
-                  hintText: 'Explain the technique, temperature, and why it works...',
-                  alignLabelWithHint: true,
-                ),
-              ),
-            ] else ...[
-              TextFormField(
-                controller: _titleViCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Tiêu đề Mẹo bếp (Tiếng Việt)',
-                  hintText: 'VD: Mẹo giữ thớt gỗ không trượt khi thái nhanh',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _contentViCtrl,
-                maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Nội dung chi tiết (Tiếng Việt)',
-                  hintText: 'Chia sẻ bí quyết thực tế từ gian bếp của bạn...',
-                  alignLabelWithHint: true,
-                ),
-              ),
-            ],
             const SizedBox(height: 16),
+            // Figma M09 Basic Info carded section
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.isVi ? 'Ảnh minh họa (Tùy chọn)' : 'Cover Photo (Optional)', style: AppTypography.uiLabel()),
-                    const SizedBox(height: 10),
-                    if (_imageUrl != null) ...[
-                      EditorialImage(
-                        imageUrl: _imageUrl,
-                        width: double.infinity,
-                        height: 155,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _isUploading ? null : () => _pickAndUploadImage(ImageSource.gallery),
-                            icon: const Icon(Icons.photo_library_outlined, size: 17),
-                            label: Text(_isUploading ? 'Uploading...' : (s.isVi ? 'Chọn từ máy' : 'Upload Photo')),
-                          ),
-                        ),
-                        if (_imageUrl != null) ...[
-                          const SizedBox(width: 8),
-                          OutlinedButton(
-                            onPressed: () => setState(() => _imageUrl = null),
-                            child: Text(s.isVi ? 'Gỡ ảnh' : 'Remove'),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 10),
                     Text(
-                      s.isVi ? 'Hoặc chọn nhanh ảnh bếp mẫu:' : 'Or quick-pick editorial kitchen photo:',
-                      style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12),
+                      _langTab == 0 ? 'Basic Info (English)' : 'Nội Dung Mẹo Bếp (Tiếng Việt)',
+                      style: AppTypography.serifLg(),
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 54,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _presetImages.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (_, idx) {
-                          final url = _presetImages[idx];
-                          final selected = _imageUrl == url;
-                          return InkWell(
-                            onTap: () => setState(() => _imageUrl = url),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
-                                  width: selected ? 2 : 1,
-                                ),
-                              ),
-                              child: EditorialImage(
-                                imageUrl: url,
-                                width: 68,
-                                height: 52,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          );
-                        },
+                    const SizedBox(height: 14),
+                    if (_langTab == 0) ...[
+                      const EditorialFieldLabel('Tip Title (English) *'),
+                      TextFormField(
+                        controller: _titleEnCtrl,
+                        decoration: const InputDecoration(
+                          hintText: 'e.g. Why Salting Onions Early Changes Your Sauce',
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 14),
+                      const EditorialFieldLabel('Tip Content (English) *'),
+                      TextFormField(
+                        controller: _contentEnCtrl,
+                        maxLines: 6,
+                        decoration: const InputDecoration(
+                          hintText: 'Explain the technique, temperature, and why it works...',
+                        ),
+                      ),
+                    ] else ...[
+                      const EditorialFieldLabel('Tiêu đề Mẹo bếp (Tiếng Việt) *'),
+                      TextFormField(
+                        controller: _titleViCtrl,
+                        decoration: const InputDecoration(
+                          hintText: 'VD: Mẹo giữ thớt gỗ không trượt khi thái nhanh',
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const EditorialFieldLabel('Nội dung chi tiết (Tiếng Việt) *'),
+                      TextFormField(
+                        controller: _contentViCtrl,
+                        maxLines: 6,
+                        decoration: const InputDecoration(
+                          hintText: 'Chia sẻ bí quyết thực tế từ gian bếp của bạn...',
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -303,7 +376,7 @@ class _TipFormScreenState extends State<TipFormScreen> {
             ],
             const SizedBox(height: 22),
             SizedBox(
-              height: 48,
+              height: 50,
               child: ElevatedButton(
                 onPressed: mutating || _isUploading ? null : _submit,
                 child: mutating
@@ -312,36 +385,11 @@ class _TipFormScreenState extends State<TipFormScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : Text(_isEdit ? s.save : s.newTip),
+                    : Text(_isEdit ? '${s.save} →' : '${s.newTip} →'),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _TabPill extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _TabPill({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.bgSurface : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(label, style: AppTypography.uiLabel(color: selected ? AppColors.brandTerracotta : AppColors.textSecondary)),
       ),
     );
   }

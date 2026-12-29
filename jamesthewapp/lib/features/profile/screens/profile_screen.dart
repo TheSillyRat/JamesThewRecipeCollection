@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -26,6 +27,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _cityCtrl = TextEditingController();
   final _bioCtrl = TextEditingController();
@@ -51,10 +53,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _hydrateForm(UserProfileModel profile) {
-    if (_hydratedProfileId == profile.id) return;
+  void _hydrateForm(UserProfileModel profile, {bool force = false}) {
+    if (!force && _hydratedProfileId == profile.id) return;
     _hydratedProfileId = profile.id;
     _nameCtrl.text = profile.fullName;
+    _emailCtrl.text = profile.email;
     _phoneCtrl.text = profile.phone ?? '';
     _cityCtrl.text = profile.city ?? '';
     _bioCtrl.text = profile.bio ?? '';
@@ -65,10 +68,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _cityCtrl.dispose();
     _bioCtrl.dispose();
     super.dispose();
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return 'JT';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
   Future<void> _pickAvatar() async {
@@ -115,17 +126,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final auth = context.watch<AuthProvider>();
     final state = context.watch<ProfileProvider>();
 
+    // Figma M12 Guest Hub View
     if (auth.isGuest) {
-      return EditorialEmptyState(
-        icon: Icons.person_outline_rounded,
-        title: s.guestProfileTitle,
-        message: s.guestProfileDesc,
-        action: ElevatedButton.icon(
-          onPressed: () => showDevRoleSwitcherSheet(context),
-          icon: const Icon(Icons.switch_account_outlined, size: 18),
-          label: Text(s.roleSwitcher),
-        ),
-      );
+      return _buildGuestProfileHub(context, s);
     }
 
     if (state.isLoading && state.profile == null) {
@@ -154,114 +157,398 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await state.loadProfile();
       },
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
         children: [
-          Text(s.profileKicker, style: AppTypography.kicker()),
-          const SizedBox(height: 4),
-          Text(s.profileTitle, style: AppTypography.serifXl()),
-          const SizedBox(height: 14),
-          _buildSummaryCard(profile, auth.isAdmin),
+          Row(
+            children: [
+              Expanded(child: Text(s.profileTitle, style: AppTypography.serifXl())),
+              IconButton(
+                tooltip: s.roleSwitcher,
+                onPressed: () => showDevRoleSwitcherSheet(context),
+                icon: const Icon(Icons.settings_outlined, color: AppColors.textPrimary),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
-          if (profile.currentSubscription != null) ...[
-            _buildSubscriptionBanner(profile.currentSubscription!, dateFmt, s.isVi),
-            const SizedBox(height: 12),
-          ],
-          if (auth.isAdmin) ...[
-            _buildAdminShortcut(s.isVi),
-            const SizedBox(height: 14),
-          ],
-          _buildEditForm(state.isSaving, s),
+          // Figma M12 Member unified identity + membership badge ribbon card
+          _buildIdentityCard(profile, auth.isAdmin, dateFmt, s.isVi),
           const SizedBox(height: 14),
+          // Figma M12 Personal Details inline edit card
+          _buildEditForm(profile, state.isSaving, s),
+          const SizedBox(height: 14),
+          // Figma M12 Action List Card
           Card(
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.brandTerracotta),
-                  title: Text(
-                    s.isVi ? 'Mẹo nấu ăn của tôi (CRUD)' : 'My Cooking Tips (CRUD)',
-                    style: AppTypography.uiBody(fontWeight: FontWeight.w600),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('${profile.myTipsCount}', style: AppTypography.mono(color: AppColors.brandTerracotta)),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-                    ],
-                  ),
+                EditorialActionTile(
+                  icon: Icons.description_outlined,
+                  title: s.isVi
+                      ? 'Bài viết của tôi (${profile.myTipsCount + profile.myRecipesCount})'
+                      : 'My Submissions (${profile.myTipsCount + profile.myRecipesCount})',
+                  subtitle: s.isVi
+                      ? '${profile.myRecipesCount} Công thức · ${profile.myTipsCount} Mẹo bếp — Xem, Sửa, Xóa'
+                      : '${profile.myRecipesCount} Recipes · ${profile.myTipsCount} Tips — View, Edit, Delete',
                   onTap: widget.onOpenMyTips,
                 ),
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.switch_account_outlined, color: AppColors.textSecondary),
-                  title: Text(s.roleSwitcher, style: AppTypography.uiBody(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                const Divider(height: 1),
+                EditorialActionTile(
+                  icon: Icons.emoji_events_outlined,
+                  title: s.isVi ? 'Thông Báo Cuộc Thi' : 'Contest Announcements',
+                  subtitle: s.isVi ? 'Quán quân mới nhất & lưu trữ' : 'Latest & archived winners',
+                  onTap: () => context.go('/announcements'),
+                ),
+                if (auth.isAdmin) ...[
+                  const Divider(height: 1),
+                  EditorialActionTile(
+                    icon: Icons.gavel_outlined,
+                    title: s.isVi ? 'Cổng Quản Trị Cuộc Thi' : 'Chef James Admin Portal',
+                    subtitle: s.isVi
+                        ? 'Quản lý cuộc thi, chấm bài & công bố quán quân'
+                        : 'Manage contests, score entries & publish winners',
+                    onTap: widget.onOpenContestAdmin,
+                  ),
+                ],
+                const Divider(height: 1),
+                EditorialActionTile(
+                  icon: Icons.switch_account_outlined,
+                  title: s.roleSwitcher,
+                  subtitle: s.isVi ? 'Đổi vai trò kiểm thử (Guest / Member / Admin)' : 'Switch demo role (Guest / Member / Admin)',
                   onTap: () => showDevRoleSwitcherSheet(context),
                 ),
               ],
             ),
           ),
           if (profile.paymentHistory.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             Text(s.billingHistory, style: AppTypography.serifMd()),
             const SizedBox(height: 8),
             ...profile.paymentHistory.map((tx) => _buildPaymentCard(tx, dateFmt)),
           ],
+          const SizedBox(height: 18),
+          // Figma M12 soft-rose Sign Out pill button
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.bgRoseSoft,
+                foregroundColor: AppColors.statusDanger,
+                side: const BorderSide(color: AppColors.borderRoseSoft),
+              ),
+              onPressed: () async {
+                await auth.switchToGuest();
+                if (context.mounted) {
+                  showSnack(context, s.isVi ? 'Đã chuyển sang chế độ Khách.' : 'Signed out to Guest mode.');
+                }
+              },
+              child: Text(s.isVi ? 'Đăng xuất' : 'Sign Out'),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryCard(UserProfileModel profile, bool isAdmin) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Stack(
+  Widget _buildGuestProfileHub(BuildContext context, AppStrings s) {
+    final rows = [
+      (s.isVi ? 'Công thức & Mẹo miễn phí' : 'Free Recipes & Tips', s.isVi ? 'Có' : 'Yes', s.isVi ? 'Có' : 'Yes'),
+      (s.isVi ? 'Dự thi & Gửi nhận xét' : 'Enter Contests & Feedback', s.isVi ? 'Có' : 'Yes', s.isVi ? 'Có' : 'Yes'),
+      (s.isVi ? 'Công thức Thành viên' : 'Members-Only Formulas', '—', s.isVi ? 'Tất cả' : 'All'),
+      (s.isVi ? 'Đăng & Sửa bài viết' : 'Publish / Edit Own Posts', '—', s.isVi ? 'Có' : 'Yes'),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: [
+        Text(s.profileTitle, style: AppTypography.serifXl()),
+        const SizedBox(height: 14),
+        // Figma M12 Guest hero white card
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            child: Column(
               children: [
-                ClipOval(child: EditorialImage(imageUrl: _avatarUrl ?? profile.avatarUrl, width: 68, height: 68)),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: InkWell(
-                    onTap: _uploadingAvatar ? null : _pickAvatar,
-                    child: Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: AppColors.brandTerracotta,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
-                      ),
-                      child: Icon(
-                        _uploadingAvatar ? Icons.hourglass_top_rounded : Icons.camera_alt_outlined,
-                        size: 13,
-                        color: Colors.white,
-                      ),
-                    ),
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: AppColors.iconChipBg,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.borderGoldSoft),
+                  ),
+                  child: const Icon(Icons.person_outline_rounded, size: 28, color: AppColors.accentBrass),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  s.isVi ? 'Nấu Ăn Cùng Chef James' : 'Cook With Chef James',
+                  style: AppTypography.serifLg().copyWith(fontSize: 22),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  s.isVi
+                      ? 'Mở khóa toàn bộ công thức khách sạn 5 sao, xem món cộng đồng và chia sẻ mẹo bếp của riêng bạn.'
+                      : 'Unlock every hotel formula, browse community dishes, and publish your own recipes & tips.',
+                  style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => showDevRoleSwitcherSheet(context),
+                    child: Text(s.isVi ? 'Đăng ký Thành viên · \$10/tháng' : 'Join Membership · \$10/mo'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => showDevRoleSwitcherSheet(context),
+                    child: Text(s.isVi ? 'Đăng nhập tài khoản có sẵn' : 'Sign In to Existing Account'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+        ),
+        const SizedBox(height: 14),
+        // Figma M12 Guest vs Registered Member comparison table card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.bgGoldCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.borderGoldSoft),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.isVi ? 'SO SÁNH KHÁCH & THÀNH VIÊN' : 'GUEST VS REGISTERED MEMBER',
+                style: AppTypography.kicker(color: AppColors.brandTerracotta),
+              ),
+              const SizedBox(height: 10),
+              Row(
                 children: [
-                  Text(profile.fullName, style: AppTypography.serifMd()),
-                  const SizedBox(height: 2),
-                  Text(profile.email, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      EditorialBadge(
-                        label: profile.role.toUpperCase(),
-                        tone: isAdmin ? EditorialBadgeTone.terracotta : EditorialBadgeTone.free,
+                  Expanded(
+                    flex: 5,
+                    child: Text(s.isVi ? 'TÍNH NĂNG' : 'FEATURE', style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10)),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      s.isVi ? 'KHÁCH' : 'GUEST',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      s.isVi ? 'THÀNH VIÊN' : 'MEMBER',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 10),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Divider(height: 1),
+              ...rows.asMap().entries.map((entry) {
+                final row = entry.value;
+                final isLast = entry.key == rows.length - 1;
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: Text(row.$1, style: AppTypography.uiBody(fontSize: 12.5)),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              row.$2,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.uiLabel(
+                                color: row.$2 == '—' ? AppColors.textMuted : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              row.$3,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.uiLabel(color: AppColors.textPrimary),
+                            ),
+                          ),
+                        ],
                       ),
-                      EditorialBadge(label: '${profile.myTipsCount} TIPS', tone: EditorialBadgeTone.neutral),
-                      EditorialBadge(label: '${profile.myRecipesCount} RECIPES', tone: EditorialBadgeTone.neutral),
+                    ),
+                    if (!isLast) Divider(height: 1, color: AppColors.borderGoldSoft.withValues(alpha: 0.7)),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: Column(
+            children: [
+              EditorialActionTile(
+                icon: Icons.emoji_events_outlined,
+                title: s.isVi ? 'Thông Báo Cuộc Thi' : 'Contest Announcements',
+                subtitle: s.isVi ? 'Xem quán quân chính thức & lưu trữ' : 'View official winners & archive',
+                onTap: () => context.go('/announcements'),
+              ),
+              const Divider(height: 1),
+              EditorialActionTile(
+                icon: Icons.switch_account_outlined,
+                title: s.roleSwitcher,
+                subtitle: s.isVi ? 'Chuyển nhanh tài khoản Thành viên hoặc Admin' : 'Switch to Member or Admin demo account',
+                onTap: () => showDevRoleSwitcherSheet(context),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildIdentityCard(UserProfileModel profile, bool isAdmin, DateFormat dateFmt, bool isVi) {
+    final sub = profile.currentSubscription;
+    final hasAvatar = (_avatarUrl ?? profile.avatarUrl)?.isNotEmpty ?? false;
+
+    final String ribbonBadge;
+    final String ribbonSub;
+    final Color ribbonBg;
+    final Color ribbonBorder;
+    final Color pillColor;
+
+    if (isAdmin) {
+      ribbonBadge = 'CHEF JAMES · ADMIN';
+      ribbonSub = isVi ? 'Toàn quyền quản trị & chấm giải' : 'Full Studio & Contest Admin Access';
+      ribbonBg = AppColors.brandTerracottaTint;
+      ribbonBorder = AppColors.brandTerracotta.withValues(alpha: 0.35);
+      pillColor = AppColors.brandTerracotta;
+    } else if (sub != null) {
+      final isYearly = sub.planCode.toLowerCase().contains('year');
+      ribbonBadge = sub.isExpired
+          ? 'EXPIRED'
+          : isYearly
+              ? 'YEARLY · \$${sub.priceUsd.toStringAsFixed(0)}/YR'
+              : 'MONTHLY · \$${sub.priceUsd.toStringAsFixed(0)}/MO';
+      ribbonSub = '${isVi ? 'Hiệu lực đến' : 'Valid until'} ${dateFmt.format(sub.endDate.toLocal())}';
+      ribbonBg = sub.isExpired ? AppColors.statusWarningTint : AppColors.bgGoldCard;
+      ribbonBorder = sub.isExpired ? AppColors.statusWarning : AppColors.borderGoldSoft;
+      pillColor = sub.isExpired ? AppColors.statusWarning : AppColors.brandTerracotta;
+    } else {
+      ribbonBadge = profile.role.toUpperCase();
+      ribbonSub = '${profile.myTipsCount} ${isVi ? 'mẹo' : 'tips'} · ${profile.myRecipesCount} ${isVi ? 'công thức' : 'recipes'}';
+      ribbonBg = AppColors.bgGoldCard;
+      ribbonBorder = AppColors.borderGoldSoft;
+      pillColor = AppColors.accentSage;
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Stack(
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: AppColors.iconChipBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.brandTerracotta, width: 1.8),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      alignment: Alignment.center,
+                      child: hasAvatar
+                          ? EditorialImage(imageUrl: _avatarUrl ?? profile.avatarUrl, width: 60, height: 60)
+                          : Text(
+                              _initials(profile.fullName),
+                              style: AppTypography.serifLg(color: AppColors.brandTerracotta),
+                            ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: InkWell(
+                        onTap: _uploadingAvatar ? null : _pickAvatar,
+                        child: Container(
+                          padding: const EdgeInsets.all(4.5),
+                          decoration: BoxDecoration(
+                            color: AppColors.brandTerracotta,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1.5),
+                          ),
+                          child: Icon(
+                            _uploadingAvatar ? Icons.hourglass_top_rounded : Icons.camera_alt_outlined,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(profile.fullName, style: AppTypography.serifLg().copyWith(fontSize: 20)),
+                      const SizedBox(height: 2),
+                      Text(
+                        [profile.email, if (profile.city != null && profile.city!.isNotEmpty) profile.city!].join(' · '),
+                        style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            // Figma M12 integrated subscription status ribbon
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              decoration: BoxDecoration(
+                color: ribbonBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ribbonBorder),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: pillColor,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(ribbonBadge, style: AppTypography.mono(color: Colors.white, fontSize: 9.5)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      ribbonSub,
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                    ),
                   ),
                 ],
               ),
@@ -272,67 +559,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildSubscriptionBanner(SubscriptionSummaryModel sub, DateFormat dateFmt, bool isVi) {
-    final bg = sub.isExpired ? AppColors.statusWarningTint : AppColors.accentBrassTint;
-    final accent = sub.isExpired ? AppColors.statusWarning : AppColors.accentBrass;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: accent)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            sub.isExpired ? 'MEMBERSHIP EXPIRED' : 'ACTIVE ${sub.planCode.toUpperCase()} PLAN',
-            style: AppTypography.mono(color: accent, fontSize: 11),
-          ),
-          const SizedBox(height: 4),
-          Text(sub.planName, style: AppTypography.serifMd()),
-          const SizedBox(height: 4),
-          Text(
-            '${isVi ? 'Hiệu lực đến' : 'Valid until'} ${dateFmt.format(sub.endDate.toLocal())}',
-            style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAdminShortcut(bool isVi) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.accentBrassTint,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.accentBrass),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.emoji_events_outlined, color: AppColors.accentBrass),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('CHEF JAMES ADMIN PORTAL', style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10.5)),
-                const SizedBox(height: 2),
-                Text(
-                  isVi
-                      ? 'Quản lý cuộc thi, chấm bài dự thi và công bố quán quân.'
-                      : 'Manage contests, score entries, and publish winners.',
-                  style: AppTypography.uiBody(fontSize: 12.5),
-                ),
-              ],
-            ),
-          ),
-          if (widget.onOpenContestAdmin != null)
-            TextButton(onPressed: widget.onOpenContestAdmin, child: Text(isVi ? 'Mở' : 'Open')),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEditForm(bool isSaving, AppStrings s) {
+  Widget _buildEditForm(UserProfileModel profile, bool isSaving, AppStrings s) {
     final isVi = s.isVi;
     return Card(
       child: Padding(
@@ -342,11 +569,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(s.editProfileInline, style: AppTypography.serifLg()),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isVi ? 'Thông Tin Cá Nhân' : 'Personal Details',
+                      style: AppTypography.serifLg(),
+                    ),
+                  ),
+                  EditorialBadge(
+                    label: isVi ? 'SỬA TRỰC TIẾP' : 'EDITING INLINE',
+                    tone: EditorialBadgeTone.terracotta,
+                  ),
+                ],
+              ),
               const SizedBox(height: 14),
+              EditorialFieldLabel(isVi ? 'Họ và tên *' : 'Full Name *'),
               TextFormField(
                 controller: _nameCtrl,
-                decoration: InputDecoration(labelText: isVi ? 'Họ và tên *' : 'Full Name *'),
+                decoration: const InputDecoration(hintText: 'Minh Anh Tran'),
                 validator: (v) {
                   final val = (v ?? '').trim();
                   if (val.isEmpty) return isVi ? 'Họ và tên không được để trống.' : 'Full name is required.';
@@ -356,75 +597,104 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
               ),
               const SizedBox(height: 12),
+              EditorialFieldLabel(isVi ? 'Email (Chỉ đọc)' : 'Email Address (Read-only)'),
               TextFormField(
-                controller: _phoneCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: isVi ? 'Số điện thoại' : 'Phone Number',
-                  hintText: '+84 908 112 233',
-                ),
-                validator: (v) {
-                  final val = (v ?? '').trim();
-                  if (val.isEmpty) return null;
-                  if (!RegExp(r'^[0-9+\-\s()]{7,20}$').hasMatch(val)) {
-                    return isVi ? 'Số điện thoại không hợp lệ (7-20 ký tự số).' : 'Invalid phone format (7-20 digits).';
-                  }
-                  return null;
-                },
+                controller: _emailCtrl,
+                readOnly: true,
+                enabled: false,
+                decoration: const InputDecoration(fillColor: AppColors.bgReadOnlyFill),
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                controller: _cityCtrl,
-                decoration: InputDecoration(labelText: isVi ? 'Thành phố' : 'City', hintText: 'Ho Chi Minh City'),
-                validator: (v) =>
-                    (v ?? '').trim().length > 100 ? (isVi ? 'Tối đa 100 ký tự.' : 'Max 100 characters.') : null,
+              // Figma M12 2-column Phone & City row
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        EditorialFieldLabel(isVi ? 'Số điện thoại' : 'Phone'),
+                        TextFormField(
+                          controller: _phoneCtrl,
+                          keyboardType: TextInputType.phone,
+                          decoration: const InputDecoration(hintText: '+84 908 112 233'),
+                          validator: (v) {
+                            final val = (v ?? '').trim();
+                            if (val.isEmpty) return null;
+                            if (!RegExp(r'^[0-9+\-\s()]{7,20}$').hasMatch(val)) {
+                              return isVi ? 'SĐT không hợp lệ.' : 'Invalid phone.';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        EditorialFieldLabel(isVi ? 'Thành phố' : 'City'),
+                        TextFormField(
+                          controller: _cityCtrl,
+                          decoration: const InputDecoration(hintText: 'Ho Chi Minh City'),
+                          validator: (v) =>
+                              (v ?? '').trim().length > 100 ? (isVi ? 'Tối đa 100 ký tự.' : 'Max 100 chars.') : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
+              EditorialFieldLabel(isVi ? 'Giới thiệu gian bếp' : 'Kitchen Bio'),
               TextFormField(
                 controller: _bioCtrl,
                 maxLines: 3,
                 maxLength: 500,
                 decoration: InputDecoration(
-                  labelText: isVi ? 'Giới thiệu gian bếp (Bio)' : 'Kitchen Bio',
-                  alignLabelWithHint: true,
+                  hintText: isVi ? 'Chia sẻ phong cách nấu ăn của bạn...' : 'Weekend baker obsessed with hand-rolled pasta...',
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(isVi ? 'Ngôn ngữ ưu tiên (EN / VI)' : 'Preferred Language (EN / VI)', style: AppTypography.uiLabel()),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
+              EditorialFieldLabel(isVi ? 'Ngôn ngữ ưu tiên (EN / VI)' : 'Preferred Language (EN / VI)'),
+              EditorialSegmentedPill(
+                labels: const ['English (EN)', 'Tiếng Việt (VI)'],
+                selectedIndex: _preferredLang == 'vi' ? 1 : 0,
+                onChanged: (idx) => setState(() => _preferredLang = idx == 1 ? 'vi' : 'en'),
+              ),
+              const SizedBox(height: 18),
+              // Figma M12 Cancel + Save Changes pill row
               Row(
                 children: [
                   Expanded(
-                    child: _LangChoice(
-                      label: 'English (EN)',
-                      selected: _preferredLang == 'en',
-                      onTap: () => setState(() => _preferredLang = 'en'),
+                    flex: 4,
+                    child: OutlinedButton(
+                      onPressed: isSaving
+                          ? null
+                          : () {
+                              setState(() => _hydrateForm(profile, force: true));
+                              showSnack(context, isVi ? 'Đã hoàn tác thay đổi.' : 'Changes discarded.');
+                            },
+                      child: Text(s.cancel),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: _LangChoice(
-                      label: 'Tiếng Việt (VI)',
-                      selected: _preferredLang == 'vi',
-                      onTap: () => setState(() => _preferredLang = 'vi'),
+                    flex: 6,
+                    child: ElevatedButton(
+                      onPressed: isSaving ? null : _saveProfile,
+                      child: isSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : Text(isVi ? 'Lưu thay đổi' : 'Save Changes'),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  onPressed: isSaving ? null : _saveProfile,
-                  child: isSaving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : Text(s.saveProfile),
-                ),
               ),
             ],
           ),
@@ -438,7 +708,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Expanded(
@@ -464,38 +734,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LangChoice extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _LangChoice({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.brandTerracottaTint : AppColors.bgSurface,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppTypography.uiLabel(color: selected ? AppColors.brandTerracotta : AppColors.textSecondary),
         ),
       ),
     );

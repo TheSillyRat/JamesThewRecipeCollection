@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -81,21 +82,13 @@ class _TipsScreenState extends State<TipsScreen> {
 
   Future<void> _confirmDeleteTip(TipModel tip) async {
     final s = context.read<LocaleProvider>().s;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditorialDeleteDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bgCanvas,
-        title: Text(s.deleteTipTitle, style: AppTypography.serifMd()),
-        content: Text('${tip.title}\n\n${s.deleteTipConfirm}', style: AppTypography.uiBody()),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.statusDanger),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(s.delete),
-          ),
-        ],
-      ),
+      title: s.deleteTipTitle,
+      itemName: tip.title,
+      message: s.deleteTipConfirm,
+      cancelLabel: s.cancel,
+      deleteLabel: s.delete,
     );
     if (confirmed != true || !mounted) return;
 
@@ -112,7 +105,7 @@ class _TipsScreenState extends State<TipsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.bgCanvas,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => _TipReaderSheet(
         tip: tip,
         onEdit: () {
@@ -144,14 +137,18 @@ class _TipsScreenState extends State<TipsScreen> {
       if (auth.isAuthenticated) ('mine', s.myTipsTab),
     ];
 
+    final freeCount = state.tips.where((t) => t.isFree).length;
+    final memberCount = state.tips.where((t) => !t.isFree).length;
+
     return Scaffold(
       backgroundColor: AppColors.bgCanvas,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.brandTerracotta,
         foregroundColor: Colors.white,
-        elevation: 1,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         onPressed: _openCreateTip,
-        icon: const Icon(Icons.add_rounded, size: 20),
+        icon: const Icon(Icons.add_rounded, size: 19),
         label: Text(s.newTip, style: AppTypography.uiLabel(color: Colors.white)),
       ),
       body: RefreshIndicator(
@@ -169,21 +166,44 @@ class _TipsScreenState extends State<TipsScreen> {
                   children: [
                     Text(s.tipsKicker, style: AppTypography.kicker()),
                     const SizedBox(height: 4),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(child: Text(s.tipsTitle, style: AppTypography.serifXl())),
-                        Text('${state.totalCount} tips', style: AppTypography.mono(color: AppColors.textMuted)),
-                      ],
+                    Text(s.tipsTitle, style: AppTypography.serifXl()),
+                    const SizedBox(height: 12),
+                    // Figma M10 warm cream summary metrics strip
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.bgGoldCard,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.borderGoldSoft),
+                      ),
+                      child: Row(
+                        children: [
+                          _SummaryMetric(
+                            count: '${state.totalCount}',
+                            label: s.isVi ? 'Bài viết' : 'Published',
+                          ),
+                          Container(width: 1, height: 18, color: AppColors.borderGoldSoft),
+                          _SummaryMetric(
+                            count: '$freeCount',
+                            label: s.isVi ? 'Miễn phí' : 'Free',
+                          ),
+                          Container(width: 1, height: 18, color: AppColors.borderGoldSoft),
+                          _SummaryMetric(
+                            count: '$memberCount',
+                            label: s.isVi ? 'Thành viên' : 'Members',
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    TextField(
+                    EditorialSearchBar(
                       controller: _searchController,
-                      onChanged: state.setSearchQuery,
-                      decoration: InputDecoration(
-                        hintText: s.isVi ? 'Tìm mẹo nấu ăn...' : 'Search culinary tips...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textMuted),
-                      ),
+                      hintText: s.isVi ? 'Tìm mẹo nấu ăn...' : 'Search culinary tips...',
+                      onChanged: (v) {
+                        state.setSearchQuery(v);
+                        setState(() {});
+                      },
+                      onClear: () => setState(() {}),
                     ),
                     const SizedBox(height: 12),
                     SingleChildScrollView(
@@ -237,7 +257,7 @@ class _TipsScreenState extends State<TipsScreen> {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
                 sliver: SliverList.builder(
                   itemCount: state.tips.length,
                   itemBuilder: (_, index) {
@@ -262,6 +282,34 @@ class _TipsScreenState extends State<TipsScreen> {
   }
 }
 
+class _SummaryMetric extends StatelessWidget {
+  final String count;
+  final String label;
+
+  const _SummaryMetric({required this.count, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(count, style: AppTypography.uiLabel(color: AppColors.brandTerracotta)),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TipCard extends StatelessWidget {
   final TipModel tip;
   final bool isOwnedByMe;
@@ -280,36 +328,63 @@ class _TipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<LocaleProvider>().s;
-    final compactStyle = TextButton.styleFrom(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    );
+    final dateStr = DateFormat('MMM dd').format(tip.createdAt.toLocal());
+    final showActionsBar = tip.canEdit || tip.canDelete;
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Figma M02 / M10 left rounded thumbnail
+                  Stack(
+                    children: [
+                      EditorialImage(
+                        imageUrl: tip.imageUrl,
+                        width: 74,
+                        height: 74,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      if (tip.isLocked)
+                        Positioned(
+                          right: 4,
+                          bottom: 4,
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              color: AppColors.textPrimary.withValues(alpha: 0.78),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.lock_outline_rounded, size: 12, color: Colors.white),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Wrap(
                           spacing: 6,
-                          runSpacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             EditorialBadge(
-                              label: tip.isFree ? 'FREE TIP' : 'MEMBERS ONLY',
+                              label: tip.isFree ? 'FREE' : 'MEMBERS ONLY',
                               tone: tip.isFree ? EditorialBadgeTone.free : EditorialBadgeTone.paid,
-                              icon: tip.isLocked ? Icons.lock_outline_rounded : null,
+                            ),
+                            Text(
+                              'TIP · ${tip.readTimeMinutes} MIN',
+                              style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
                             ),
                             if (isOwnedByMe)
                               EditorialBadge(label: s.ownershipBadge.toUpperCase(), tone: EditorialBadgeTone.terracotta),
@@ -320,60 +395,104 @@ class _TipCard extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(tip.title, style: AppTypography.serifMd()),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 6),
+                        Text(
+                          tip.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.serifMd().copyWith(fontSize: 16),
+                        ),
+                        const SizedBox(height: 4),
                         Text(
                           tip.summary,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+                          style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '${tip.authorName} · $dateStr',
+                          style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 11.5),
                         ),
                       ],
                     ),
                   ),
-                  if (tip.imageUrl != null) ...[
-                    const SizedBox(width: 12),
-                    EditorialImage(
-                      imageUrl: tip.imageUrl,
-                      width: 82,
-                      height: 82,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ],
                 ],
               ),
-              const SizedBox(height: 10),
-              const Divider(),
-              const SizedBox(height: 8),
-              Row(
+            ),
+          ),
+          // Figma M10 bottom View | Edit | Delete bar for owned/manageable tips
+          if (showActionsBar) ...[
+            const Divider(height: 1),
+            IntrinsicHeight(
+              child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '${tip.authorName} · ${tip.readTimeMinutes} min read',
-                      style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10.5),
+                    child: _CardActionCell(
+                      icon: Icons.visibility_outlined,
+                      label: s.isVi ? 'Xem' : 'View',
+                      color: AppColors.textSecondary,
+                      onTap: onTap,
                     ),
                   ),
-                  if (tip.canEdit)
-                    TextButton.icon(
-                      style: compactStyle.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.brandTerracotta)),
-                      onPressed: onEdit,
-                      icon: const Icon(Icons.edit_outlined, size: 15),
-                      label: Text(s.edit),
+                  if (tip.canEdit) ...[
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: _CardActionCell(
+                        icon: Icons.edit_outlined,
+                        label: s.edit,
+                        color: AppColors.textPrimary,
+                        onTap: onEdit,
+                      ),
                     ),
+                  ],
                   if (tip.canDelete) ...[
-                    const SizedBox(width: 4),
-                    TextButton.icon(
-                      style: compactStyle.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.statusDanger)),
-                      onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline_rounded, size: 15),
-                      label: Text(s.delete),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: _CardActionCell(
+                        icon: Icons.delete_outline_rounded,
+                        label: s.delete,
+                        color: AppColors.statusDanger,
+                        onTap: onDelete,
+                      ),
                     ),
                   ],
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CardActionCell extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _CardActionCell({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 15, color: color),
+            const SizedBox(width: 5),
+            Text(label, style: AppTypography.uiLabel(color: color)),
+          ],
         ),
       ),
     );
@@ -398,9 +517,9 @@ class _TipReaderSheet extends StatelessWidget {
     final s = context.watch<LocaleProvider>().s;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.78,
+      initialChildSize: 0.82,
       maxChildSize: 0.94,
-      minChildSize: 0.45,
+      minChildSize: 0.5,
       expand: false,
       builder: (_, sc) => ListView(
         controller: sc,
@@ -412,8 +531,8 @@ class _TipReaderSheet extends StatelessWidget {
             EditorialImage(
               imageUrl: tip.imageUrl,
               width: double.infinity,
-              height: 190,
-              borderRadius: BorderRadius.circular(8),
+              height: 195,
+              borderRadius: BorderRadius.circular(16),
             ),
             const SizedBox(height: 14),
           ],
@@ -452,17 +571,14 @@ class _TipReaderSheet extends StatelessWidget {
               onUpgradePressed: onUpgrade,
             ),
           ] else
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.bgSurface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.borderHairline),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tip.content ?? tip.summary, style: AppTypography.uiBody(fontSize: 15)),
               ),
-              child: Text(tip.content ?? tip.summary, style: AppTypography.uiBody(fontSize: 15)),
             ),
           if (tip.canEdit || tip.canDelete) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             Row(
               children: [
                 if (tip.canEdit)
@@ -479,7 +595,8 @@ class _TipReaderSheet extends StatelessWidget {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.statusDanger,
-                        side: const BorderSide(color: AppColors.statusDanger),
+                        backgroundColor: AppColors.bgRoseSoft,
+                        side: const BorderSide(color: AppColors.borderRoseSoft),
                       ),
                       onPressed: onDelete,
                       icon: const Icon(Icons.delete_outline_rounded, size: 16),
@@ -508,7 +625,7 @@ class _ScopeChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.brandTerracotta : AppColors.bgSurface,
           borderRadius: BorderRadius.circular(999),

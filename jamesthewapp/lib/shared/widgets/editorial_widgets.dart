@@ -6,7 +6,16 @@ import '../../core/theme/app_typography.dart';
 import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 
-enum EditorialBadgeTone { free, paid, terracotta, neutral, danger, warning }
+enum EditorialBadgeTone {
+  free,
+  paid,
+  terracotta,
+  terracottaSolid,
+  overlayLight,
+  neutral,
+  danger,
+  warning,
+}
 
 void showSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -19,10 +28,10 @@ class SheetDragHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: 42,
+        width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: AppColors.borderStrong,
+          color: AppColors.borderStrong.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(999),
         ),
       ),
@@ -59,14 +68,28 @@ class EditorialBadge extends StatelessWidget {
           AppColors.accentBrass,
           AppColors.accentBrass.withValues(alpha: 0.35),
         ),
-      EditorialBadgeTone.terracotta => (AppColors.brandTerracottaTint, AppColors.brandTerracotta, Colors.transparent),
+      EditorialBadgeTone.terracotta => (
+          AppColors.brandTerracottaTint,
+          AppColors.brandTerracotta,
+          AppColors.brandTerracotta.withValues(alpha: 0.25),
+        ),
+      EditorialBadgeTone.terracottaSolid => (
+          AppColors.brandTerracotta,
+          Colors.white,
+          Colors.transparent,
+        ),
+      EditorialBadgeTone.overlayLight => (
+          Colors.white.withValues(alpha: 0.94),
+          AppColors.textPrimary,
+          AppColors.borderHairline,
+        ),
       EditorialBadgeTone.danger => (AppColors.statusDangerTint, AppColors.statusDanger, Colors.transparent),
       EditorialBadgeTone.warning => (AppColors.statusWarningTint, AppColors.statusWarning, Colors.transparent),
       EditorialBadgeTone.neutral => (AppColors.bgParchment, AppColors.textSecondary, AppColors.borderHairline),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
@@ -79,11 +102,272 @@ class EditorialBadge extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(label, style: AppTypography.mono(color: fg, fontSize: 10.5)),
+          Text(label, style: AppTypography.mono(color: fg, fontSize: 10)),
         ],
       ),
     );
   }
+}
+
+class EditorialSearchBar extends StatelessWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onClear;
+  final VoidCallback? onFilterTap;
+
+  const EditorialSearchBar({
+    super.key,
+    required this.controller,
+    required this.hintText,
+    required this.onChanged,
+    this.onClear,
+    this.onFilterTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgSurface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.borderHairline),
+      ),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        style: AppTypography.uiBody(fontSize: 13.5),
+        decoration: InputDecoration(
+          hintText: hintText,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          prefixIcon: const Icon(Icons.search_rounded, size: 19, color: AppColors.textMuted),
+          suffixIcon: controller.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged('');
+                    onClear?.call();
+                  },
+                )
+              : onFilterTap != null
+                  ? IconButton(
+                      icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.textSecondary),
+                      onPressed: onFilterTap,
+                    )
+                  : null,
+        ),
+      ),
+    );
+  }
+}
+
+class EditorialSegmentedPill extends StatelessWidget {
+  final List<String> labels;
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
+
+  const EditorialSegmentedPill({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.bgGoldCard,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.borderHairline),
+      ),
+      child: Row(
+        children: List.generate(labels.length, (i) {
+          final selected = i == selectedIndex;
+          return Expanded(
+            child: InkWell(
+              onTap: () => onChanged(i),
+              borderRadius: BorderRadius.circular(999),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.brandTerracotta : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  labels[i],
+                  style: AppTypography.uiLabel(
+                    color: selected ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class EditorialFieldLabel extends StatelessWidget {
+  final String text;
+  const EditorialFieldLabel(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        text,
+        style: AppTypography.uiLabel(color: AppColors.textSecondary),
+      ),
+    );
+  }
+}
+
+class EditorialActionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String? trailingCount;
+  final VoidCallback? onTap;
+
+  const EditorialActionTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.trailingCount,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.iconChipBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.borderGoldSoft.withValues(alpha: 0.65)),
+              ),
+              child: Icon(icon, size: 18, color: AppColors.accentBrass),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTypography.uiBody(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle,
+                    style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            if (trailingCount != null) ...[
+              const SizedBox(width: 8),
+              Text(trailingCount!, style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 11.5)),
+            ],
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, size: 19, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool?> showEditorialDeleteDialog({
+  required BuildContext context,
+  required String title,
+  required String itemName,
+  required String message,
+  required String cancelLabel,
+  required String deleteLabel,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: AppColors.bgSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.borderHairline),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.statusDangerTint,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.borderRoseSoft),
+              ),
+              child: const Icon(Icons.delete_outline_rounded, color: AppColors.statusDanger, size: 24),
+            ),
+            const SizedBox(height: 14),
+            Text(title, style: AppTypography.serifLg(), textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text.rich(
+              TextSpan(
+                style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+                children: [
+                  TextSpan(
+                    text: '"$itemName"\n\n',
+                    style: AppTypography.uiBody(fontWeight: FontWeight.w600, fontSize: 13.5),
+                  ),
+                  TextSpan(text: message),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(cancelLabel),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.statusDanger),
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(deleteLabel),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class EditorialImage extends StatelessWidget {
@@ -160,33 +444,62 @@ class PaywallUnlockCard extends StatelessWidget {
     final s = context.watch<LocaleProvider>().s;
     final auth = context.watch<AuthProvider>();
 
+    final bullets = s.isVi
+        ? const [
+            'Chi tiết nhiệt độ, thời gian nấu & công thức sốt chuẩn 5 sao',
+            'Mở khóa toàn bộ công thức & mẹo bếp cộng đồng',
+            'Gói minh bạch: \$10/tháng hoặc \$100/năm (Tiết kiệm \$20)',
+          ]
+        : const [
+            'Step-by-step temperatures, timings & pan-sauce reductions',
+            'Access all community recipes & tips shared by members',
+            'Simple pricing: \$10/month or \$100/year (Save \$20)',
+          ];
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.accentBrassTint,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.accentBrass, width: 1.5),
+        color: AppColors.bgGoldCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.accentBrass, width: 1.4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.lock_outline_rounded, size: 15, color: AppColors.accentBrass),
+              const Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.accentBrass),
               const SizedBox(width: 6),
-              Text(
-                s.isVi ? 'MỞ KHÓA THÀNH VIÊN' : 'UNLOCK WITH MEMBERSHIP',
-                style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 11),
+              Expanded(
+                child: Text(
+                  s.isVi
+                      ? 'CÔNG THỨC THÀNH VIÊN · MỞ KHÓA THÀNH VIÊN'
+                      : 'MEMBERS-ONLY FORMULA · UNLOCK WITH MEMBERSHIP',
+                  style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(title, style: AppTypography.serifLg()),
           if (subtitle != null) ...[
-            const SizedBox(height: 8),
-            Text(subtitle!, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13.5)),
+            const SizedBox(height: 6),
+            Text(subtitle!, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13)),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
+          ...bullets.map(
+            (b) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('•  ', style: AppTypography.uiBody(color: AppColors.accentBrass, fontWeight: FontWeight.w700)),
+                  Expanded(child: Text(b, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5))),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -217,7 +530,7 @@ class PaywallUnlockCard extends StatelessWidget {
               icon: const Icon(Icons.workspace_premium_outlined, size: 17),
               label: Text(
                 auth.isGuest
-                    ? (s.isVi ? 'Nâng cấp / Thử tài khoản Thành viên' : 'Unlock or Test Active Member')
+                    ? (s.isVi ? 'Mở khóa · \$10/tháng hoặc \$100/năm' : 'Unlock · \$10/mo or \$100/yr')
                     : (s.isVi ? 'Gia hạn gói Thành viên (\$10 / \$100)' : 'Renew Membership (\$10 / \$100)'),
               ),
             ),
@@ -239,10 +552,10 @@ class _PlanTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: AppColors.bgSurface,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: highlighted ? AppColors.accentBrass : AppColors.borderHairline,
           width: highlighted ? 1.5 : 1,
@@ -285,15 +598,24 @@ class EditorialEmptyState extends StatelessWidget {
         margin: const EdgeInsets.all(20),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: AppColors.bgParchment,
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.bgSurface,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.borderHairline),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 32, color: AppColors.textMuted),
-            const SizedBox(height: 12),
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.iconChipBg,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.borderGoldSoft),
+              ),
+              child: Icon(icon, size: 24, color: AppColors.accentBrass),
+            ),
+            const SizedBox(height: 14),
             Text(title, style: AppTypography.serifMd(), textAlign: TextAlign.center),
             const SizedBox(height: 6),
             Text(
@@ -323,7 +645,7 @@ Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
     context: context,
     backgroundColor: AppColors.bgCanvas,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
     builder: (ctx) => Consumer2<AuthProvider, LocaleProvider>(
       builder: (_, authState, localeState, _) {
         final s = localeState.s;
@@ -420,12 +742,12 @@ class _RoleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: selected ? AppColors.brandTerracottaTint : AppColors.bgSurface,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
             width: selected ? 1.5 : 1,
