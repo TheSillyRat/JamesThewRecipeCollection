@@ -43,10 +43,25 @@ export function resolveMediaUrl(path?: string | null): string {
 
 export function fallbackImageForPath(path?: string | null): string {
   const lower = (path ?? '').toLowerCase();
-  if (lower.includes('cauliflower')) return '/images/recipe-cauliflower.jpg';
-  if (lower.includes('risotto')) return '/images/recipe-risotto.jpg';
-  if (lower.includes('carrot')) return '/images/recipe-carrot-tonic.jpg';
-  if (lower.includes('duck')) return '/images/recipe-duck-breast.jpg';
+  if (lower.includes('cauliflower') || lower.includes('tofu') || lower.includes('tartine') || lower.includes('squash')) {
+    return '/images/recipe-cauliflower.jpg';
+  }
+  if (lower.includes('risotto') || lower.includes('gnocchi') || lower.includes('stock')) {
+    return '/images/recipe-risotto.jpg';
+  }
+  if (
+    lower.includes('carrot') ||
+    lower.includes('detox') ||
+    lower.includes('hibiscus') ||
+    lower.includes('pineapple') ||
+    lower.includes('blood-orange') ||
+    lower.includes('watermelon')
+  ) {
+    return '/images/recipe-carrot-tonic.jpg';
+  }
+  if (lower.includes('duck') || lower.includes('ribs') || lower.includes('salmon')) {
+    return '/images/recipe-duck-breast.jpg';
+  }
   return '/images/recipe-cavatelli.jpg';
 }
 

@@ -281,7 +281,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "clarified-green-apple-celery-detox", catJuices.Id, chefJames.Id, "/uploads/seed/recipe-carrot-tonic.jpg", 2, false, now.AddDays(-6), 174,
+                "clarified-green-apple-celery-detox", catJuices.Id, chefJames.Id, "/uploads/seed/recipe-green-apple-detox.jpg", 2, false, now.AddDays(-6), 174,
                 "Clarified Green Apple, Celery & Basil Hotel Detox",
                 "Strained through chilled cheesecloth for crystal-clear five-star hotel breakfast bar service.",
                 "Nước Ép Táo Xanh, Cần Tây & Húng Quế Thanh Lọc",
@@ -298,7 +298,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "braised-short-ribs-barolo-polenta", catNonVeg.Id, chefJames.Id, "/uploads/seed/recipe-duck-breast.jpg", 4, false, now.AddDays(-7), 305,
+                "braised-short-ribs-barolo-polenta", catNonVeg.Id, chefJames.Id, "/uploads/seed/recipe-braised-short-ribs.jpg", 4, false, now.AddDays(-7), 305,
                 "Red Wine Braised Beef Short Ribs over Creamy Polenta",
                 "Low-and-slow hotel braising turns tough marbling into spoon-tender richness with zero stress on serving night.",
                 "Sườn Bò Hầm Rượu Vang Đỏ Kèm Cháo Ngô Polenta Béo Mịn",
@@ -315,7 +315,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "herb-crusted-salmon-lemon-caper", catNonVeg.Id, chefJames.Id, "/uploads/seed/recipe-duck-breast.jpg", 2, true, now.AddDays(-8), 260,
+                "herb-crusted-salmon-lemon-caper", catNonVeg.Id, chefJames.Id, "/uploads/seed/recipe-salmon-lemon.jpg", 2, true, now.AddDays(-8), 260,
                 "Herb-Crusted Pan Salmon with Warm Lemon Caper Butter",
                 "Crisp blistered salmon skin paired with a 3-minute brown butter, caper, and parsley emulsion.",
                 "Cá Hồi Áp Chảo Thảo Mộc Sốt Bơ Chanh Nụ Bạch Hoa",
@@ -331,7 +331,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "wild-mushroom-truffle-tagliatelle", catItalian.Id, chefJames.Id, "/uploads/seed/recipe-cavatelli.jpg", 4, false, now.AddDays(-9), 289,
+                "wild-mushroom-truffle-tagliatelle", catItalian.Id, chefJames.Id, "/uploads/seed/recipe-mushroom-tagliatelle.jpg", 4, false, now.AddDays(-9), 289,
                 "Wild Porcini & Thyme Egg Tagliatelle",
                 "Rehydrating dried porcini gives instant umami depth that rivals a three-hour restaurant mushroom stock.",
                 "Mì Trứng Tagliatelle Nấm Rừng Porcini & Xạ Hương",
@@ -347,7 +347,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "heirloom-tomato-burrata-tartine", catVeg.Id, chefJames.Id, "/uploads/seed/recipe-cauliflower.jpg", 2, true, now.AddDays(-10), 192,
+                "heirloom-tomato-burrata-tartine", catVeg.Id, chefJames.Id, "/uploads/seed/recipe-tomato-tartine.jpg", 2, true, now.AddDays(-10), 192,
                 "Heirloom Tomato, Whipped Burrata & Basil Oil Tartine",
                 "Salt sliced tomatoes ten minutes ahead on a wire rack so your toasted sourdough stays crisp to the last bite.",
                 "Bánh Mì Nướng Sourdough Cà Chua Cổ Điển & Phô Mai Burrata",
@@ -363,7 +363,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "spiced-hibiscus-pomegranate-cooler", catJuices.Id, chefJames.Id, "/uploads/seed/recipe-carrot-tonic.jpg", 4, true, now.AddDays(-11), 164,
+                "spiced-hibiscus-pomegranate-cooler", catJuices.Id, chefJames.Id, "/uploads/seed/recipe-hibiscus-cooler.jpg", 4, true, now.AddDays(-11), 164,
                 "Spiced Hibiscus, Pomegranate & Mint Hotel Cooler",
                 "Ruby-red cold-steeped hibiscus infusion balanced with tart pomegranate juice and bruised garden mint.",
                 "Trà Hoa Bụp Giấm, Lựu Đỏ & Bạc Hà Ướp Lạnh",
@@ -379,7 +379,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "crispy-lemongrass-tofu-bowls", catVeg.Id, minhAnh.Id, "/uploads/seed/recipe-cauliflower.jpg", 2, true, now.AddDays(-12), 140,
+                "crispy-lemongrass-tofu-bowls", catVeg.Id, minhAnh.Id, "/uploads/seed/recipe-lemongrass-tofu.jpg", 2, true, now.AddDays(-12), 140,
                 "Crispy Lemongrass Roasted Tofu & Sesame Rice Bowls",
                 "Community favorite by Minh Anh: pressed firm tofu tossed in cornstarch and fragrant minced lemongrass.",
                 "Đậu Hũ Sả Mè Rang Chiên Giòn Ăn Kèm Cơm Nóng",
@@ -395,7 +395,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "black-truffle-cacio-e-pepe", catItalian.Id, chefJames.Id, "/uploads/seed/recipe-risotto.jpg", 2, false, now.AddDays(-13), 334,
+                "black-truffle-cacio-e-pepe", catItalian.Id, chefJames.Id, "/uploads/seed/recipe-cacio-e-pepe.jpg", 2, false, now.AddDays(-13), 334,
                 "Silky Pecorino & Toasted Kampot Pepper Cacio e Pepe",
                 "The hotel secret against clumpy cheese: build a cool Pecorino paste off-heat before whisking in starchy water.",
                 "Mì Ý Phô Mai Pecorino & Tiêu Đen Kampot Rang Thơm",
@@ -411,7 +411,7 @@ public static class DbSeeder
                 }),
 
             BuildRecipe(
-                "golden-turmeric-pineapple-elixir", catJuices.Id, chefJames.Id, "/uploads/seed/recipe-carrot-tonic.jpg", 2, false, now.AddDays(-14), 198,
+                "golden-turmeric-pineapple-elixir", catJuices.Id, chefJames.Id, "/uploads/seed/recipe-pineapple-elixir.jpg", 2, false, now.AddDays(-14), 198,
                 "Charred Pineapple, Fresh Turmeric & Black Pepper Elixir",
                 "A pinch of cracked black pepper unlocks curcumin absorption while dry-searing pineapple deepens sweetness.",
                 "Nước Ép Dứa Áp Chảo, Nghệ Tươi & Tiêu Đen Khai Vị",
@@ -433,36 +433,36 @@ public static class DbSeeder
         // 6. Seed 6 Cooking Tips (Chef James Free + Members-Only, Minh Anh EN/VI & VI-only, Marco Bellini for Ownership test)
         var tips = new List<Tip>
         {
-            BuildTip("salting-onions-early", chefJames.Id, "/uploads/seed/recipe-cavatelli.jpg", true, now.AddDays(-1),
+            BuildTip("salting-onions-early", chefJames.Id, "/uploads/seed/tip-salting-onions.jpg", true, now.AddDays(-1),
                 "Why Salting Onions Early Changes Your Entire Sauce",
                 "Most home cooks wait until the end of sweating aromatics to add salt. In hotel prep, we pinch kosher salt into diced onions the moment they hit warm olive oil. Osmosis draws cell water out evenly so onions soften in 6 minutes instead of 14 without burning their edges.",
                 "Vì Sao Nêm Muối Lúc Xào Hành Lại Thay Đổi Cả Nồi Sốt",
                 "Đa số người nấu tại nhà đợi đến cuối mới nêm muối. Trong bếp khách sạn, chúng tôi rắc một nhúm muối ngay khi hành chạm dầu ô-liu ấm. Hiện tượng thẩm thấu giúp hành tiết nước đều và mềm ngọt chỉ trong 6 phút thay vì 14 phút mà không bị khét rìa."),
 
-            BuildTip("cold-towel-cutting-board-trick", chefJames.Id, "/uploads/seed/recipe-cauliflower.jpg", true, now.AddDays(-2),
+            BuildTip("cold-towel-cutting-board-trick", chefJames.Id, "/uploads/seed/tip-cutting-board.jpg", true, now.AddDays(-2),
                 "The Damp-Towel Trick for Zero-Slip Cutting Boards",
                 "Placing a folded damp kitchen towel flat under a wooden cutting board eliminates rocking on smooth stone counters, doubles knife precision, and cuts wrist fatigue in half during long prep sessions.",
                 "Mẹo Khăn Ẩm Cố Định Thớt Khi Thái Nhanh",
                 "Đặt một chiếc khăn bếp ẩm gấp phẳng dưới đáy thớt gỗ giúp triệt tiêu hoàn toàn độ trượt trên mặt đá bếp, tăng độ chính xác đường dao và giảm một nửa mỏi cổ tay."),
 
-            BuildTip("hotel-clarified-stock-raft", chefJames.Id, "/uploads/seed/recipe-risotto.jpg", false, now.AddDays(-3),
+            BuildTip("hotel-clarified-stock-raft", chefJames.Id, "/uploads/seed/tip-clarified-stock.jpg", false, now.AddDays(-3),
                 "Restaurant Clarified Stock Using Egg-White Rafts",
                 "To turn cloudy homemade poultry or vegetable stock into crystal-clear five-star consommé, whisk cold whipped egg whites with finely brunoised mirepoix into cool stock, then heat slowly without stirring once a raft forms. Simmer gently for 45 minutes and ladle carefully through a damp muslin cloth.",
                 "Kỹ Thuật Làm Nước Dùng Trong Vắt Chuẩn 5 Sao Bằng Lòng Trắng Trứng",
                 "Để biến nồi nước dùng hơi đục thành nước súp consommé trong veo chuẩn khách sạn 5 sao, hãy đánh lòng trắng trứng với rau củ băm nhỏ cho vào nồi nước dùng nguội rồi đun lửa nhỏ không khuấy khi mảng trứng nổi lên. Hầm liu riu 45 phút rồi múc nhẹ qua khăn vải ẩm."),
 
-            BuildTip("freezing-herb-cubes-olive-oil", minhAnh.Id, "/uploads/seed/recipe-cavatelli.jpg", true, now.AddDays(-4),
+            BuildTip("freezing-herb-cubes-olive-oil", minhAnh.Id, "/uploads/seed/tip-herbs-olive-oil.jpg", true, now.AddDays(-4),
                 "Freezing Fresh Herb Cubes in Extra-Virgin Olive Oil",
                 "Instead of letting half a bunch of rosemary, thyme, or basil wilt in the crisper drawer, finely chop the leaves, pack them into an ice-cube tray, and top with good olive oil. Drop one frozen herb cube directly into a hot skillet whenever you start a sauce.",
                 "Cấp Đông Viên Thảo Mộc Tươi Trong Dầu Ô-Liu Nguyên Chất",
                 "Thay vì để héo phần hương thảo, xạ hương hay húng quế còn dư trong tủ mát, hãy băm nhỏ lá, xếp vào khay đá rồi đổ ngập dầu ô-liu. Mỗi lần nấu sốt chỉ cần thả thẳng một viên vào chảo nóng."),
 
-            BuildTip("bao-quan-gung-sa-tuoi-tu-mat", minhAnh.Id, "/uploads/seed/recipe-carrot-tonic.jpg", true, now.AddDays(-5),
+            BuildTip("bao-quan-gung-sa-tuoi-tu-mat", minhAnh.Id, "/uploads/seed/tip-fresh-ginger.jpg", true, now.AddDays(-5),
                 null, null, // Intentionally VI-only to demonstrate Bilingual Fallback Badge!
                 "Mẹo Bảo Quản Gừng Tươi & Sả Giữ Trọn Tinh Dầu Trong Tủ Mát",
                 "Bọc kín gừng nguyên vỏ trong khăn giấy khô rồi đặt vào túi zip hút nhẹ không khí ở ngăn rau củ giúp gừng giữ nguyên độ mọng và tinh dầu thơm suốt 3 tuần mà không bị mốc hay héo khô."),
 
-            BuildTip("pasta-water-emulsion-secret", marco.Id, "/uploads/seed/recipe-risotto.jpg", true, now.AddDays(-6),
+            BuildTip("pasta-water-emulsion-secret", marco.Id, "/uploads/seed/recipe-cacio-e-pepe.jpg", true, now.AddDays(-6),
                 "Save One Mug of Starchy Pasta Water Before Draining",
                 "Always boil pasta in slightly less water than usual so the starch concentration climbs higher. Scooping one mug of cloudy cooking water right before draining lets you bind olive oil, butter, and aged cheese into a glossy restaurant emulsion without adding heavy cream.",
                 "Luôn Giữ Lại Một Cốc Nước Luộc Mì Giàu Tinh Bột",
@@ -622,7 +622,7 @@ public static class DbSeeder
             Title = "Charred Pineapple, Mint & Lemongrass Cooler",
             IngredientsJson = "[\"400 g fresh pineapple rings\",\"2 bruised lemongrass stalks\",\"10 fresh mint leaves\",\"2 tbsp lime juice\"]",
             StepsJson = "[\"Dry-sear pineapple rings on hot cast iron 3 mins per side.\",\"Cold-press seared pineapple with bruised lemongrass.\",\"Finish over clear ice with lime and clapped mint.\"]",
-            ImageUrl = "/uploads/seed/recipe-carrot-tonic.jpg",
+            ImageUrl = "/uploads/seed/recipe-pineapple-elixir.jpg",
             TasteScore = 9,
             CreativityScore = 10,
             PresentationScore = 9,
@@ -638,7 +638,7 @@ public static class DbSeeder
             Title = "Blood Orange & Fresh Thyme Shrub",
             IngredientsJson = "[\"4 blood oranges\",\"4 sprigs fresh thyme\",\"30 ml apple cider vinegar\",\"20 g raw cane sugar\"]",
             StepsJson = "[\"Macerate orange zest and thyme with sugar overnight.\",\"Press juice, stir in vinegar, and chill before topping with soda.\"]",
-            ImageUrl = "/uploads/seed/recipe-risotto.jpg",
+            ImageUrl = "/uploads/seed/entry-blood-orange.jpg",
             TasteScore = 8,
             CreativityScore = 9,
             PresentationScore = 8,
@@ -657,7 +657,7 @@ public static class DbSeeder
             Title = "Toasted Coriander Watermelon Cooler",
             IngredientsJson = "[\"500 g chilled watermelon\",\"1 tsp toasted coriander seeds\",\"1 lime\",\"Pinch of flaky sea salt\"]",
             StepsJson = "[\"Infuse simple syrup with lightly crushed toasted coriander seeds.\",\"Blend and fine-strain watermelon with lime and syrup.\"]",
-            ImageUrl = "/uploads/seed/recipe-cauliflower.jpg",
+            ImageUrl = "/uploads/seed/entry-watermelon-cooler.jpg",
             IsWinner = false,
             SubmittedAt = now.AddDays(-3)
         };
@@ -672,7 +672,7 @@ public static class DbSeeder
             Title = "15-Min Garlic Chili Udon with Soft Egg",
             IngredientsJson = "[\"200 g fresh udon\",\"2 tbsp chili crisp\",\"3 garlic cloves\",\"1 soft-boiled egg\"]",
             StepsJson = "[\"Boil udon 3 minutes.\",\"Temper sliced garlic in neutral oil 90 seconds.\",\"Toss noodles with soy and chili crisp; top with soft egg.\"]",
-            ImageUrl = "/uploads/seed/recipe-cavatelli.jpg",
+            ImageUrl = "/uploads/seed/entry-chili-noodles.jpg",
             SubmittedAt = now.AddDays(-1)
         };
 
@@ -683,7 +683,7 @@ public static class DbSeeder
             Title = "Brown Butter Sage Gnocchi in 12 Minutes",
             IngredientsJson = "[\"350 g fresh potato gnocchi\",\"40 g unsalted butter\",\"8 fresh sage leaves\",\"30 g Parmigiano\"]",
             StepsJson = "[\"Pan-sear gnocchi directly in browned butter until golden pillows form.\",\"Crisp sage leaves and finish with lemon zest.\"]",
-            ImageUrl = "/uploads/seed/recipe-risotto.jpg",
+            ImageUrl = "/uploads/seed/entry-sage-gnocchi.jpg",
             SubmittedAt = now.AddHours(-14)
         };
 
@@ -694,7 +694,7 @@ public static class DbSeeder
             Title = "Caramelized Honey-Thyme Honeynut Squash with Hazelnuts",
             IngredientsJson = "[\"2 honeynut squash\",\"50 g toasted Piedmont hazelnuts\",\"30 ml wildflower honey\",\"Fresh thyme\"]",
             StepsJson = "[\"Roast halved squash cut-side down at 210°C until jammy.\",\"Glaze with warm thyme honey and finish with crushed hazelnuts.\"]",
-            ImageUrl = "/uploads/seed/recipe-cauliflower.jpg",
+            ImageUrl = "/uploads/seed/entry-roasted-squash.jpg",
             TasteScore = 10,
             CreativityScore = 9,
             PresentationScore = 9,
@@ -712,7 +712,7 @@ public static class DbSeeder
             GuestPhone = "+84 988 123 456",
             Title = "Roasted Onion-Skin & Herb Stem Umami Broth Powder",
             TipContent = "Dehydrate washed onion skins, mushroom stems, and parsley stalks at 90°C for 90 minutes, then blitz with flaky sea salt into a shelf-stable instant umami seasoning.",
-            ImageUrl = "/uploads/seed/recipe-cavatelli.jpg",
+            ImageUrl = "/uploads/seed/entry-umami-powder.jpg",
             TasteScore = 9,
             CreativityScore = 10,
             PresentationScore = 8,

@@ -38,7 +38,8 @@ export const EditorialImage: React.FC<{
   style?: React.CSSProperties;
   className?: string;
 }> = ({ src, alt, style, className }) => {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc === (src ?? null);
   const resolved = failed ? fallbackImageForPath(src) : resolveMediaUrl(src);
   return (
     <img
@@ -47,7 +48,7 @@ export const EditorialImage: React.FC<{
       className={className}
       style={{ objectFit: 'cover', ...style }}
       onError={() => {
-        if (!failed) setFailed(true);
+        if (!failed) setFailedSrc(src ?? null);
       }}
     />
   );
