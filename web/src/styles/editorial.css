@@ -1,0 +1,679 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Typography */
+.jt-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-brand-terracotta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.jt-kicker-brass {
+  color: var(--color-accent-brass);
+}
+
+.jt-serif-xl {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.jt-serif-lg {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.jt-serif-md {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.jt-chef-quote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.jt-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* App Shell & Top Navigation (Figma Nav / Web Header) */
+.jt-app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.jt-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 72px;
+  background: rgba(250, 246, 240, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.jt-header-inner {
+  max-width: 1360px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.jt-brand-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.jt-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.jt-nav-link {
+  position: relative;
+  color: var(--color-text-primary);
+  padding: 6px 2px;
+  transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jt-nav-link:hover {
+  color: var(--color-brand-terracotta);
+}
+
+.jt-nav-link.is-active {
+  color: var(--color-brand-terracotta);
+  font-weight: 600;
+}
+
+.jt-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-brand-terracotta);
+  display: inline-block;
+}
+
+.jt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Figma Control / Language Toggle */
+.jt-lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: var(--color-bg-parchment);
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-full);
+}
+
+.jt-lang-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.jt-lang-btn.is-active {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 3px rgba(30, 25, 21, 0.08);
+}
+
+/* Page Container */
+.jt-main {
+  flex: 1;
+}
+
+.jt-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 40px 40px 72px;
+}
+
+.jt-footer {
+  border-top: 1px solid var(--color-border-hairline);
+  background: var(--color-bg-surface);
+}
+
+.jt-footer-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Buttons (Figma Component Library) */
+.jt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.jt-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jt-btn-sm {
+  padding: 7px 13px;
+  font-size: 12px;
+}
+
+.jt-btn-primary {
+  background: var(--color-brand-terracotta);
+  color: #FFFFFF;
+}
+
+.jt-btn-primary:hover:not(:disabled) {
+  background: var(--color-brand-terracotta-hover);
+}
+
+.jt-btn-secondary {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.jt-btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-brand-terracotta);
+  color: var(--color-brand-terracotta);
+}
+
+.jt-btn-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: transparent;
+}
+
+.jt-btn-ghost:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  background: var(--color-bg-parchment);
+}
+
+.jt-btn-brass {
+  background: var(--color-accent-brass);
+  color: #FFFFFF;
+}
+
+.jt-btn-brass:hover:not(:disabled) {
+  background: var(--color-accent-brass-hover);
+}
+
+.jt-btn-danger {
+  background: var(--color-status-danger);
+  color: #FFFFFF;
+}
+
+.jt-btn-danger-soft {
+  background: var(--color-status-danger-tint);
+  border-color: rgba(180, 59, 46, 0.35);
+  color: var(--color-status-danger);
+}
+
+/* Badges */
+.jt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.jt-badge-free {
+  background: var(--color-accent-sage-tint);
+  color: var(--color-accent-sage);
+}
+
+.jt-badge-paid {
+  background: var(--color-accent-brass-tint);
+  color: var(--color-accent-brass);
+  border: 1px solid rgba(154, 123, 62, 0.35);
+}
+
+.jt-badge-terracotta {
+  background: var(--color-brand-terracotta-tint);
+  color: var(--color-brand-terracotta);
+}
+
+.jt-badge-terracotta-solid {
+  background: var(--color-brand-terracotta);
+  color: #FFFFFF;
+}
+
+.jt-badge-neutral {
+  background: var(--color-bg-parchment);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-hairline);
+}
+
+.jt-badge-danger {
+  background: var(--color-status-danger-tint);
+  color: var(--color-status-danger);
+}
+
+.jt-badge-warning {
+  background: var(--color-status-warning-tint);
+  color: var(--color-status-warning);
+}
+
+.jt-badge-overlay {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-text-primary);
+  border: 1px solid rgba(228, 221, 211, 0.9);
+}
+
+/* Cards & Boxes */
+.jt-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.jt-card-clickable {
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.jt-card-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-border-strong);
+}
+
+.jt-parchment-box {
+  background: var(--color-bg-parchment);
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.jt-brass-box {
+  background: var(--color-accent-brass-tint);
+  border: 1.5px solid var(--color-accent-brass);
+  border-radius: var(--radius-md);
+}
+
+/* Inputs */
+.jt-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.jt-input, .jt-select, .jt-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.jt-input:focus, .jt-select:focus, .jt-textarea:focus {
+  border-color: var(--color-brand-terracotta);
+}
+
+.jt-input:disabled {
+  background: var(--color-bg-readonly);
+  color: var(--color-text-muted);
+}
+
+.jt-textarea {
+  resize: vertical;
+}
+
+/* Filter Pills */
+.jt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-hairline);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.jt-pill:hover {
+  border-color: var(--color-brand-terracotta);
+  color: var(--color-text-primary);
+}
+
+.jt-pill.is-active {
+  background: var(--color-brand-terracotta-tint);
+  border-color: var(--color-brand-terracotta);
+  color: var(--color-brand-terracotta);
+}
+
+.jt-pill.is-active-solid {
+  background: var(--color-brand-terracotta);
+  border-color: var(--color-brand-terracotta);
+  color: #FFFFFF;
+}
+
+/* W02 Recipes Grid */
+.jt-recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* W03 Recipe Detail */
+.jt-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.jt-detail-body {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.jt-ing-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-hairline);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.jt-ing-row:last-child {
+  border-bottom: none;
+}
+
+.jt-ing-row.is-checked {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* W05 Tips Split Screen */
+.jt-tips-split {
+  display: grid;
+  grid-template-columns: 460px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* W07 Announcements Spotlight */
+.jt-winner-spotlight {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 34px;
+  align-items: center;
+  padding: 28px 32px;
+}
+
+/* W09 Profile Grid */
+.jt-profile-grid {
+  display: grid;
+  grid-template-columns: 480px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* W14 Admin Shell */
+.jt-admin-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+}
+
+.jt-admin-sidebar {
+  background: var(--color-bg-parchment);
+  border-right: 1px solid var(--color-border-hairline);
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jt-admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jt-admin-nav-item:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.jt-admin-nav-item.is-active {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-hairline);
+  color: var(--color-brand-terracotta);
+  font-weight: 600;
+}
+
+.jt-judging-split {
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.jt-score-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px;
+}
+
+/* Modal Backdrop */
+.jt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(30, 25, 21, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.jt-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  padding: 24px 26px;
+}
+
+/* Toast Notification */
+.jt-toast-container {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jt-toast {
+  background: var(--color-text-primary);
+  color: var(--color-bg-canvas);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 400px;
+}
+
+.jt-toast.is-error {
+  background: var(--color-status-danger);
+}
+
+/* Empty State */
+.jt-empty {
+  padding: 44px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 1120px) {
+  .jt-recipes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jt-detail-hero,
+  .jt-detail-body,
+  .jt-tips-split,
+  .jt-winner-spotlight,
+  .jt-profile-grid,
+  .jt-judging-split {
+    grid-template-columns: 1fr;
+  }
+  .jt-admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .jt-admin-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-hairline);
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .jt-header-inner,
+  .jt-container,
+  .jt-footer-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .jt-nav-links {
+    display: none;
+  }
+  .jt-recipes-grid {
+    grid-template-columns: 1fr;
+  }
+  .jt-serif-xl {
+    font-size: 30px;
+  }
+  .jt-serif-lg {
+    font-size: 25px;
+  }
+  .jt-score-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
