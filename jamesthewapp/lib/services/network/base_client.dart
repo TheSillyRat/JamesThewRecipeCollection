@@ -4,68 +4,61 @@ import 'dio_interceptor.dart';
 import 'error_handler.dart';
 
 class BaseClient {
-  late Dio _dio;
+  late final Dio _dio;
 
-  BaseClient() {
+  BaseClient({
+    String Function()? languageProvider,
+    int? Function()? devUserIdProvider,
+  }) {
     _dio = Dio(
       BaseOptions(
         baseUrl: ApiConfig.baseUrl,
         connectTimeout: const Duration(milliseconds: ApiConfig.connectionTimeout),
         receiveTimeout: const Duration(milliseconds: ApiConfig.receiveTimeout),
       ),
-    );
-
-    // Add interceptor to handle tokens, headers...
-    _dio.interceptors.add(AppInterceptor());
-
-    // Add LogInterceptor to log API calls when debugging
-    _dio.interceptors.add(LogInterceptor(
-      request: true,
-      requestHeader: true,
-      requestBody: true,
-      responseHeader: true,
-      responseBody: true,
-      error: true,
-    ));
+    )..interceptors.add(
+        AppInterceptor(
+          languageProvider: languageProvider,
+          devUserIdProvider: devUserIdProvider,
+        ),
+      );
   }
 
-  /// Execute GET API request
-  Future<dynamic> get(String url, {Map<String, dynamic>? queryParameters}) async {
+  Future<dynamic> _request(Future<Response<dynamic>> Function() call) async {
     try {
-      final response = await _dio.get(url, queryParameters: queryParameters);
+      final response = await call();
       return response.data;
     } catch (e) {
       throw ErrorHandler.handleError(e);
     }
   }
 
-  /// Execute POST API request
-  Future<dynamic> post(String url, {dynamic data, Map<String, dynamic>? queryParameters}) async {
-    try {
-      final response = await _dio.post(url, data: data, queryParameters: queryParameters);
-      return response.data;
-    } catch (e) {
-      throw ErrorHandler.handleError(e);
-    }
-  }
+  Future<dynamic> get(String url, {Map<String, dynamic>? queryParameters}) =>
+      _request(() => _dio.get(url, queryParameters: queryParameters));
 
-  /// Execute PUT API request
-  Future<dynamic> put(String url, {dynamic data, Map<String, dynamic>? queryParameters}) async {
-    try {
-      final response = await _dio.put(url, data: data, queryParameters: queryParameters);
-      return response.data;
-    } catch (e) {
-      throw ErrorHandler.handleError(e);
-    }
-  }
+  Future<dynamic> post(String url, {dynamic data, Map<String, dynamic>? queryParameters}) =>
+      _request(() => _dio.post(url, data: data, queryParameters: queryParameters));
 
-  /// Execute DELETE API request
-  Future<dynamic> delete(String url, {dynamic data, Map<String, dynamic>? queryParameters}) async {
-    try {
-      final response = await _dio.delete(url, data: data, queryParameters: queryParameters);
-      return response.data;
-    } catch (e) {
-      throw ErrorHandler.handleError(e);
-    }
-  }
+  Future<dynamic> put(String url, {dynamic data, Map<String, dynamic>? queryParameters}) =>
+      _request(() => _dio.put(url, data: data, queryParameters: queryParameters));
+
+  Future<dynamic> patch(String url, {dynamic data, Map<String, dynamic>? queryParameters}) =>
+      _request(() => _dio.patch(url, data: data, queryParameters: queryParameters));
+
+  Future<dynamic> delete(String url, {dynamic data, Map<String, dynamic>? queryParameters}) =>
+      _request(() => _dio.delete(url, data: data, queryParameters: queryParameters));
+
+  Future<dynamic> postMultipart(
+    String url, {
+    required FormData formData,
+    Map<String, dynamic>? queryParameters,
+  }) =>
+      _request(
+        () => _dio.post(
+          url,
+          data: formData,
+          queryParameters: queryParameters,
+          options: Options(contentType: 'multipart/form-data'),
+        ),
+      );
 }

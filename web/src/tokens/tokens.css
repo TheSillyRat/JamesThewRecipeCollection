@@ -1,0 +1,54 @@
+/* Warm Culinary Editorial — Design Tokens (Synced with Figma Design System) */
+:root {
+  --color-bg-canvas: #FAF6F0;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-parchment: #F3ECE1;
+  --color-bg-input: #F5EFE4;
+  --color-bg-readonly: #EFECE6;
+  --color-bg-gold-card: #F6EFDE;
+  --color-bg-cook-mode: #1C1815;
+
+  --color-text-primary: #1E1915;
+  --color-text-secondary: #5C534A;
+  --color-text-muted: #8B8177;
+
+  --color-border-hairline: #E4DDD3;
+  --color-border-strong: #C7BEB2;
+  --color-border-gold-soft: #DEC9A4;
+
+  --color-brand-terracotta: #C2522B;
+  --color-brand-terracotta-hover: #A3411F;
+  --color-brand-terracotta-tint: #F9EAE4;
+
+  --color-accent-sage: #4A614D;
+  --color-accent-sage-tint: #EBF0EB;
+
+  --color-accent-brass: #9A7B3E;
+  --color-accent-brass-hover: #826630;
+  --color-accent-brass-tint: #F7F1E3;
+
+  --color-status-danger: #B43B2E;
+  --color-status-danger-tint: #FCEBE9;
+  --color-status-warning: #C58322;
+  --color-status-warning-tint: #FCF3E3;
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --shadow-popover: 0 12px 32px rgba(30, 25, 21, 0.12);
+  --shadow-card-hover: 0 10px 24px rgba(30, 25, 21, 0.06);
+}
