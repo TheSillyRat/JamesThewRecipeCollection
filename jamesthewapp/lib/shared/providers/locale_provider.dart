@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/l10n/app_strings.dart';
 
 class LocaleProvider extends ChangeNotifier {

@@ -37,7 +37,8 @@ class AnnouncementModel {
     required this.publishedAt,
   });
 
-  factory AnnouncementModel.fromJson(Map<String, dynamic> json) => AnnouncementModel(
+  factory AnnouncementModel.fromJson(Map<String, dynamic> json) =>
+      AnnouncementModel(
         id: (json['id'] as num).toInt(),
         contestId: (json['contestId'] as num).toInt(),
         contestTitle: json['contestTitle'] as String? ?? '',
@@ -54,6 +55,8 @@ class AnnouncementModel {
         chefNotes: json['chefNotes'] as String? ?? '',
         resolvedLanguage: json['resolvedLanguage'] as String? ?? 'en',
         isFallback: json['isFallback'] as bool? ?? false,
-        publishedAt: DateTime.tryParse(json['publishedAt'] as String? ?? '') ?? DateTime.now(),
+        publishedAt:
+            DateTime.tryParse(json['publishedAt'] as String? ?? '') ??
+            DateTime.now(),
       );
 }

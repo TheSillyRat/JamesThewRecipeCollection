@@ -14,12 +14,12 @@ class CategoryModel {
   });
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) => CategoryModel(
-        id: (json['id'] as num).toInt(),
-        slug: json['slug'] as String? ?? '',
-        displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
-        name: json['name'] as String? ?? '',
-        recipeCount: (json['recipeCount'] as num?)?.toInt() ?? 0,
-      );
+    id: (json['id'] as num).toInt(),
+    slug: json['slug'] as String? ?? '',
+    displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
+    name: json['name'] as String? ?? '',
+    recipeCount: (json['recipeCount'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class RecipeCatalogItem {
@@ -65,7 +65,8 @@ class RecipeCatalogItem {
     required this.isFallback,
   });
 
-  factory RecipeCatalogItem.fromJson(Map<String, dynamic> json) => RecipeCatalogItem(
+  factory RecipeCatalogItem.fromJson(Map<String, dynamic> json) =>
+      RecipeCatalogItem(
         id: (json['id'] as num).toInt(),
         slug: json['slug'] as String? ?? '',
         categoryId: (json['categoryId'] as num?)?.toInt() ?? 0,
@@ -125,7 +126,8 @@ class RecipeDetailPreview {
     required this.steps,
   });
 
-  factory RecipeDetailPreview.fromJson(Map<String, dynamic> json) => RecipeDetailPreview(
+  factory RecipeDetailPreview.fromJson(Map<String, dynamic> json) =>
+      RecipeDetailPreview(
         id: (json['id'] as num).toInt(),
         slug: json['slug'] as String? ?? '',
         categoryName: json['categoryName'] as String? ?? '',
@@ -137,14 +139,22 @@ class RecipeDetailPreview {
         estimatedMinutes: (json['estimatedMinutes'] as num?)?.toInt() ?? 25,
         isFree: json['isFree'] as bool? ?? false,
         isLocked: json['isLocked'] as bool? ?? false,
-        totalIngredientsCount: (json['totalIngredientsCount'] as num?)?.toInt() ?? 0,
+        totalIngredientsCount:
+            (json['totalIngredientsCount'] as num?)?.toInt() ?? 0,
         totalStepsCount: (json['totalStepsCount'] as num?)?.toInt() ?? 0,
         viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
         ingredients: (json['ingredients'] as List<dynamic>? ?? [])
-            .map((e) => RecipeIngredientItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map(
+              (e) => RecipeIngredientItem.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
             .toList(),
         steps: (json['steps'] as List<dynamic>? ?? [])
-            .map((e) => RecipeStepItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map(
+              (e) =>
+                  RecipeStepItem.fromJson(Map<String, dynamic>.from(e as Map)),
+            )
             .toList(),
       );
 }
@@ -164,7 +174,8 @@ class RecipeIngredientItem {
     required this.isScalable,
   });
 
-  factory RecipeIngredientItem.fromJson(Map<String, dynamic> json) => RecipeIngredientItem(
+  factory RecipeIngredientItem.fromJson(Map<String, dynamic> json) =>
+      RecipeIngredientItem(
         id: (json['id'] as num).toInt(),
         name: json['name'] as String? ?? '',
         quantityMetric: (json['quantityMetric'] as num?)?.toDouble(),
@@ -195,9 +206,9 @@ class RecipeStepItem {
   });
 
   factory RecipeStepItem.fromJson(Map<String, dynamic> json) => RecipeStepItem(
-        id: (json['id'] as num).toInt(),
-        stepNumber: (json['stepNumber'] as num?)?.toInt() ?? 1,
-        instruction: json['instruction'] as String? ?? '',
-        timerSeconds: (json['timerSeconds'] as num?)?.toInt() ?? 0,
-      );
+    id: (json['id'] as num).toInt(),
+    stepNumber: (json['stepNumber'] as num?)?.toInt() ?? 1,
+    instruction: json['instruction'] as String? ?? '',
+    timerSeconds: (json['timerSeconds'] as num?)?.toInt() ?? 0,
+  );
 }

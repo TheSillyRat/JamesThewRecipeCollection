@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/providers/auth_provider.dart';
@@ -61,7 +62,9 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator(color: AppColors.brandTerracotta)),
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: AppColors.brandTerracotta),
+      ),
     );
 
     try {
@@ -88,7 +91,9 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
     final catalog = context.watch<CatalogProvider>();
 
     final heroItem = catalog.recipes.isNotEmpty ? catalog.recipes.first : null;
-    final gridItems = catalog.recipes.length > 1 ? catalog.recipes.sublist(1) : const <RecipeCatalogItem>[];
+    final gridItems = catalog.recipes.length > 1
+        ? catalog.recipes.sublist(1)
+        : const <RecipeCatalogItem>[];
 
     return RefreshIndicator(
       color: AppColors.brandTerracotta,
@@ -110,13 +115,19 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(s.catalogTitle, style: AppTypography.serifXl()),
+                            Text(
+                              s.catalogTitle,
+                              style: AppTypography.serifXl(),
+                            ),
                             const SizedBox(height: 2),
                             Text(
                               s.isVi
                                   ? '${catalog.totalCount} công thức bếp khách sạn 5 sao'
                                   : '${catalog.totalCount} tested hotel recipes & formulas',
-                              style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12.5),
+                              style: AppTypography.uiBody(
+                                color: AppColors.textMuted,
+                                fontSize: 12.5,
+                              ),
                             ),
                           ],
                         ),
@@ -126,17 +137,24 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
                         onTap: () => showDevRoleSwitcherSheet(context),
                         borderRadius: BorderRadius.circular(999),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.bgSurface,
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: AppColors.brandTerracotta),
+                            border: Border.all(
+                              color: AppColors.brandTerracotta,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                auth.hasPremiumAccess ? Icons.verified_outlined : Icons.workspace_premium_outlined,
+                                auth.hasPremiumAccess
+                                    ? Icons.verified_outlined
+                                    : Icons.workspace_premium_outlined,
                                 size: 14,
                                 color: AppColors.brandTerracotta,
                               ),
@@ -145,7 +163,9 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
                                 auth.hasPremiumAccess
                                     ? (s.isVi ? 'Thành viên' : 'Unlocked')
                                     : (s.isVi ? 'Nâng cấp' : 'Join · \$10'),
-                                style: AppTypography.uiLabel(color: AppColors.brandTerracotta),
+                                style: AppTypography.uiLabel(
+                                  color: AppColors.brandTerracotta,
+                                ),
                               ),
                             ],
                           ),
@@ -222,22 +242,33 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
           ),
           if (catalog.isLoading && catalog.recipes.isEmpty)
             const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator(color: AppColors.brandTerracotta)),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.brandTerracotta,
+                ),
+              ),
             )
           else if (catalog.error != null && catalog.recipes.isEmpty)
             SliverFillRemaining(
               child: EditorialEmptyState(
                 icon: Icons.wifi_off_rounded,
-                title: s.isVi ? 'Không tải được danh mục' : 'Could not load catalog',
+                title: s.isVi
+                    ? 'Không tải được danh mục'
+                    : 'Could not load catalog',
                 message: catalog.error!,
-                action: ElevatedButton(onPressed: catalog.loadInitial, child: Text(s.retry)),
+                action: ElevatedButton(
+                  onPressed: catalog.loadInitial,
+                  child: Text(s.retry),
+                ),
               ),
             )
           else if (catalog.recipes.isEmpty)
             SliverFillRemaining(
               child: EditorialEmptyState(
                 icon: Icons.menu_book_outlined,
-                title: s.isVi ? 'Không tìm thấy công thức' : 'No matching recipes',
+                title: s.isVi
+                    ? 'Không tìm thấy công thức'
+                    : 'No matching recipes',
                 message: s.isVi
                     ? 'Hãy thử thay đổi bộ lọc chuyên mục hoặc từ khóa tìm kiếm.'
                     : 'Try adjusting your category filter or search keyword.',
@@ -249,7 +280,10 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                  child: _HeroRecipeCard(item: heroItem, onTap: () => _openRecipeItem(heroItem)),
+                  child: _HeroRecipeCard(
+                    item: heroItem,
+                    onTap: () => _openRecipeItem(heroItem),
+                  ),
                 ),
               ),
             // Figma M02 2-column recipe cards grid
@@ -263,13 +297,13 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
                     mainAxisSpacing: 12,
                     childAspectRatio: 0.72,
                   ),
-                  delegate: SliverChildBuilderDelegate(
-                    (_, index) {
-                      final item = gridItems[index];
-                      return _GridRecipeCard(item: item, onTap: () => _openRecipeItem(item));
-                    },
-                    childCount: gridItems.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((_, index) {
+                    final item = gridItems[index];
+                    return _GridRecipeCard(
+                      item: item,
+                      onTap: () => _openRecipeItem(item),
+                    );
+                  }, childCount: gridItems.length),
                 ),
               ),
             // Figma M02 bottom FULL KITCHEN ACCESS promo card for Guests / Expired members
@@ -288,16 +322,24 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
                 child: Center(
                   child: catalog.isLoadingMore
-                      ? const CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.brandTerracotta)
+                      ? const CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: AppColors.brandTerracotta,
+                        )
                       : catalog.hasNextPage
-                          ? OutlinedButton(
-                              onPressed: catalog.loadNextPage,
-                              child: Text(s.isVi ? 'Tải thêm công thức' : 'Load More Recipes'),
-                            )
-                          : Text(
-                              '${s.endOfCatalog} (${catalog.totalCount})',
-                              style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10.5),
-                            ),
+                      ? OutlinedButton(
+                          onPressed: catalog.loadNextPage,
+                          child: Text(
+                            s.isVi ? 'Tải thêm công thức' : 'Load More Recipes',
+                          ),
+                        )
+                      : Text(
+                          '${s.endOfCatalog} (${catalog.totalCount})',
+                          style: AppTypography.mono(
+                            color: AppColors.textMuted,
+                            fontSize: 10.5,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -327,13 +369,19 @@ class _HeroRecipeCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                EditorialImage(imageUrl: item.imageUrl, width: double.infinity, height: 192),
+                EditorialImage(
+                  imageUrl: item.imageUrl,
+                  width: double.infinity,
+                  height: 192,
+                ),
                 Positioned(
                   top: 12,
                   left: 12,
                   child: EditorialBadge(
                     label: item.isFree ? s.free : s.membersOnly,
-                    tone: item.isFree ? EditorialBadgeTone.overlayLight : EditorialBadgeTone.paid,
+                    tone: item.isFree
+                        ? EditorialBadgeTone.overlayLight
+                        : EditorialBadgeTone.paid,
                     icon: item.isLocked ? Icons.lock_outline_rounded : null,
                   ),
                 ),
@@ -342,7 +390,9 @@ class _HeroRecipeCard extends StatelessWidget {
                     top: 12,
                     right: 12,
                     child: EditorialBadge(
-                      label: item.resolvedLanguage == 'en' ? s.fallbackEn : s.fallbackVi,
+                      label: item.resolvedLanguage == 'en'
+                          ? s.fallbackEn
+                          : s.fallbackVi,
                       tone: EditorialBadgeTone.overlayLight,
                     ),
                   ),
@@ -357,7 +407,11 @@ class _HeroRecipeCard extends StatelessWidget {
                         color: AppColors.textPrimary.withValues(alpha: 0.78),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.lock_outline_rounded, size: 16, color: Colors.white),
+                      child: const Icon(
+                        Icons.lock_outline_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
               ],
@@ -369,7 +423,10 @@ class _HeroRecipeCard extends StatelessWidget {
                 children: [
                   Text(
                     '${item.categoryName.toUpperCase()} · ${s.isVi ? 'CÔNG THỨC' : 'RECIPE'} · ${item.baseServings} ${s.isVi ? 'PHẦN' : 'SERVINGS'}',
-                    style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
+                    style: AppTypography.mono(
+                      color: AppColors.textMuted,
+                      fontSize: 10,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(item.title, style: AppTypography.serifLg()),
@@ -379,19 +436,30 @@ class _HeroRecipeCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${item.estimatedMinutes}m · ${item.ingredientCount} ${s.isVi ? 'nguyên liệu' : 'ing.'} · ${item.stepCount} ${s.isVi ? 'bước' : 'steps'}',
-                          style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12),
+                          style: AppTypography.uiBody(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                       Icon(
-                        item.isLocked ? Icons.lock_outline_rounded : Icons.visibility_outlined,
+                        item.isLocked
+                            ? Icons.lock_outline_rounded
+                            : Icons.visibility_outlined,
                         size: 14,
-                        color: item.isLocked ? AppColors.accentBrass : AppColors.brandTerracotta,
+                        color: item.isLocked
+                            ? AppColors.accentBrass
+                            : AppColors.brandTerracotta,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        item.isLocked ? (s.isVi ? 'Đã khóa' : 'Locked') : '${item.viewCount}',
+                        item.isLocked
+                            ? (s.isVi ? 'Đã khóa' : 'Locked')
+                            : '${item.viewCount}',
                         style: AppTypography.uiLabel(
-                          color: item.isLocked ? AppColors.accentBrass : AppColors.textPrimary,
+                          color: item.isLocked
+                              ? AppColors.accentBrass
+                              : AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -428,13 +496,21 @@ class _GridRecipeCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  EditorialImage(imageUrl: item.imageUrl, width: double.infinity, height: double.infinity),
+                  EditorialImage(
+                    imageUrl: item.imageUrl,
+                    width: double.infinity,
+                    height: double.infinity,
+                  ),
                   Positioned(
                     top: 8,
                     left: 8,
                     child: EditorialBadge(
-                      label: item.isFree ? s.free : (s.isVi ? 'THÀNH VIÊN' : 'MEMBERS'),
-                      tone: item.isFree ? EditorialBadgeTone.overlayLight : EditorialBadgeTone.paid,
+                      label: item.isFree
+                          ? s.free
+                          : (s.isVi ? 'THÀNH VIÊN' : 'MEMBERS'),
+                      tone: item.isFree
+                          ? EditorialBadgeTone.overlayLight
+                          : EditorialBadgeTone.paid,
                     ),
                   ),
                   if (item.isLocked)
@@ -448,7 +524,11 @@ class _GridRecipeCard extends StatelessWidget {
                           color: AppColors.textPrimary.withValues(alpha: 0.78),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.lock_outline_rounded, size: 14, color: Colors.white),
+                        child: const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                 ],
@@ -465,7 +545,10 @@ class _GridRecipeCard extends StatelessWidget {
                       item.categoryName.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.mono(color: AppColors.textMuted, fontSize: 9.5),
+                      style: AppTypography.mono(
+                        color: AppColors.textMuted,
+                        fontSize: 9.5,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Expanded(
@@ -473,7 +556,10 @@ class _GridRecipeCard extends StatelessWidget {
                         item.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.serifMd().copyWith(fontSize: 14.5, height: 1.25),
+                        style: AppTypography.serifMd().copyWith(
+                          fontSize: 14.5,
+                          height: 1.25,
+                        ),
                       ),
                     ),
                     Text(
@@ -483,7 +569,9 @@ class _GridRecipeCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.uiBody(
-                        color: item.isLocked ? AppColors.accentBrass : AppColors.textMuted,
+                        color: item.isLocked
+                            ? AppColors.accentBrass
+                            : AppColors.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -502,7 +590,10 @@ class _FullKitchenAccessBanner extends StatelessWidget {
   final bool isExpired;
   final VoidCallback onJoin;
 
-  const _FullKitchenAccessBanner({required this.isExpired, required this.onJoin});
+  const _FullKitchenAccessBanner({
+    required this.isExpired,
+    required this.onJoin,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -522,19 +613,33 @@ class _FullKitchenAccessBanner extends StatelessWidget {
               children: [
                 Text(
                   isExpired
-                      ? (s.isVi ? 'GÓI THÀNH VIÊN HẾT HẠN' : 'MEMBERSHIP EXPIRED')
-                      : (s.isVi ? 'TOÀN QUYỀN TRUY CẬP BẾP' : 'FULL KITCHEN ACCESS'),
-                  style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 10),
+                      ? (s.isVi
+                            ? 'GÓI THÀNH VIÊN HẾT HẠN'
+                            : 'MEMBERSHIP EXPIRED')
+                      : (s.isVi
+                            ? 'TOÀN QUYỀN TRUY CẬP BẾP'
+                            : 'FULL KITCHEN ACCESS'),
+                  style: AppTypography.mono(
+                    color: AppColors.brandTerracotta,
+                    fontSize: 10,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  s.isVi ? 'Mở khóa toàn bộ công thức Thành viên' : 'Unlock all Members & Community dishes',
+                  s.isVi
+                      ? 'Mở khóa toàn bộ công thức Thành viên'
+                      : 'Unlock all Members & Community dishes',
                   style: AppTypography.serifMd().copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  s.isVi ? '\$10/tháng · hoặc \$100/năm (Tiết kiệm \$20)' : '\$10/month · or \$100/year (Save \$20)',
-                  style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                  s.isVi
+                      ? '\$10/tháng · hoặc \$100/năm (Tiết kiệm \$20)'
+                      : '\$10/month · or \$100/year (Save \$20)',
+                  style: AppTypography.uiBody(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -546,7 +651,11 @@ class _FullKitchenAccessBanner extends StatelessWidget {
               minimumSize: Size.zero,
             ),
             onPressed: onJoin,
-            child: Text(isExpired ? (s.isVi ? 'Gia hạn' : 'Renew') : (s.isVi ? 'Tham gia' : 'Join')),
+            child: Text(
+              isExpired
+                  ? (s.isVi ? 'Gia hạn' : 'Renew')
+                  : (s.isVi ? 'Tham gia' : 'Join'),
+            ),
           ),
         ],
       ),
@@ -575,9 +684,15 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
 
   String _scaledQuantity(RecipeIngredientItem ing) {
     if (ing.quantityMetric == null) return 'To taste';
-    final base = widget.detail.baseServings > 0 ? widget.detail.baseServings : 1;
-    final scaled = ing.isScalable ? ing.quantityMetric! * (_servings / base) : ing.quantityMetric!;
-    final clean = scaled == scaled.truncateToDouble() ? scaled.toInt().toString() : scaled.toStringAsFixed(1);
+    final base = widget.detail.baseServings > 0
+        ? widget.detail.baseServings
+        : 1;
+    final scaled = ing.isScalable
+        ? ing.quantityMetric! * (_servings / base)
+        : ing.quantityMetric!;
+    final clean = scaled == scaled.truncateToDouble()
+        ? scaled.toInt().toString()
+        : scaled.toStringAsFixed(1);
     return '$clean ${ing.unitMetric ?? ''}'.trim();
   }
 
@@ -611,7 +726,11 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
             SliverToBoxAdapter(
               child: Stack(
                 children: [
-                  EditorialImage(imageUrl: detail.imageUrl, width: double.infinity, height: 245),
+                  EditorialImage(
+                    imageUrl: detail.imageUrl,
+                    width: double.infinity,
+                    height: 245,
+                  ),
                   Positioned(
                     top: 14,
                     left: 14,
@@ -619,7 +738,11 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                       color: Colors.white.withValues(alpha: 0.92),
                       shape: const CircleBorder(),
                       child: IconButton(
-                        icon: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          size: 20,
+                          color: AppColors.textPrimary,
+                        ),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ),
@@ -632,7 +755,9 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                       height: 22,
                       decoration: const BoxDecoration(
                         color: AppColors.bgCanvas,
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
                       ),
                       child: const Center(child: SheetDragHandle()),
                     ),
@@ -648,8 +773,12 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                     children: [
                       EditorialBadge(
                         label: detail.isFree ? 'FREE RECIPE' : 'MEMBERS ONLY',
-                        tone: detail.isFree ? EditorialBadgeTone.free : EditorialBadgeTone.paid,
-                        icon: detail.isLocked ? Icons.lock_outline_rounded : null,
+                        tone: detail.isFree
+                            ? EditorialBadgeTone.free
+                            : EditorialBadgeTone.paid,
+                        icon: detail.isLocked
+                            ? Icons.lock_outline_rounded
+                            : null,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -657,7 +786,10 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                           detail.categoryName.toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10.5),
+                          style: AppTypography.mono(
+                            color: AppColors.textMuted,
+                            fontSize: 10.5,
+                          ),
                         ),
                       ),
                     ],
@@ -678,18 +810,27 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                         alignment: Alignment.center,
                         child: Text(
                           _initials(detail.authorName),
-                          style: AppTypography.serifMd().copyWith(fontSize: 12, color: AppColors.brandTerracotta),
+                          style: AppTypography.serifMd().copyWith(
+                            fontSize: 12,
+                            color: AppColors.brandTerracotta,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           detail.authorName,
-                          style: AppTypography.uiBody(fontWeight: FontWeight.w600, fontSize: 13),
+                          style: AppTypography.uiBody(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.bgSurface,
                           borderRadius: BorderRadius.circular(999),
@@ -698,9 +839,19 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.visibility_outlined, size: 13, color: AppColors.brandTerracotta),
+                            const Icon(
+                              Icons.visibility_outlined,
+                              size: 13,
+                              color: AppColors.brandTerracotta,
+                            ),
                             const SizedBox(width: 4),
-                            Text('${detail.viewCount}', style: AppTypography.mono(color: AppColors.textPrimary, fontSize: 11)),
+                            Text(
+                              '${detail.viewCount}',
+                              style: AppTypography.mono(
+                                color: AppColors.textPrimary,
+                                fontSize: 11,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -709,7 +860,10 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                   const SizedBox(height: 14),
                   // Figma M03 4-column stats strip card
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.bgSurface,
                       borderRadius: BorderRadius.circular(14),
@@ -717,13 +871,25 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                     ),
                     child: Row(
                       children: [
-                        _StatCell(label: s.isVi ? 'THỜI GIAN' : 'TIME', value: '${detail.estimatedMinutes}m'),
+                        _StatCell(
+                          label: s.isVi ? 'THỜI GIAN' : 'TIME',
+                          value: '${detail.estimatedMinutes}m',
+                        ),
                         _StatDivider(),
-                        _StatCell(label: s.isVi ? 'KHẨU PHẦN' : 'SERVES', value: '$_servings'),
+                        _StatCell(
+                          label: s.isVi ? 'KHẨU PHẦN' : 'SERVES',
+                          value: '$_servings',
+                        ),
                         _StatDivider(),
-                        _StatCell(label: s.isVi ? 'NGUYÊN LIỆU' : 'INGRED.', value: '${detail.totalIngredientsCount}'),
+                        _StatCell(
+                          label: s.isVi ? 'NGUYÊN LIỆU' : 'INGRED.',
+                          value: '${detail.totalIngredientsCount}',
+                        ),
                         _StatDivider(),
-                        _StatCell(label: s.isVi ? 'CÁC BƯỚC' : 'STEPS', value: '${detail.totalStepsCount}'),
+                        _StatCell(
+                          label: s.isVi ? 'CÁC BƯỚC' : 'STEPS',
+                          value: '${detail.totalStepsCount}',
+                        ),
                       ],
                     ),
                   ),
@@ -735,18 +901,28 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                       color: AppColors.bgGoldCard,
                       borderRadius: BorderRadius.circular(12),
                       border: const Border(
-                        left: BorderSide(color: AppColors.brandTerracotta, width: 3),
+                        left: BorderSide(
+                          color: AppColors.brandTerracotta,
+                          width: 3,
+                        ),
                       ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          s.isVi ? 'GHI CHÚ CỦA CHEF JAMES' : "CHEF JAMES'S NOTE",
-                          style: AppTypography.kicker(color: AppColors.brandTerracotta),
+                          s.isVi
+                              ? 'GHI CHÚ CỦA CHEF JAMES'
+                              : "CHEF JAMES'S NOTE",
+                          style: AppTypography.kicker(
+                            color: AppColors.brandTerracotta,
+                          ),
                         ),
                         const SizedBox(height: 5),
-                        Text('"${detail.description}"', style: AppTypography.chefQuote(fontSize: 14)),
+                        Text(
+                          '"${detail.description}"',
+                          style: AppTypography.chefQuote(fontSize: 14),
+                        ),
                       ],
                     ),
                   ),
@@ -769,7 +945,9 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                         ),
                         Expanded(
                           child: _DetailSegmentTab(
-                            label: s.isVi ? 'Các bước (${detail.totalStepsCount})' : 'Procedure (${detail.totalStepsCount})',
+                            label: s.isVi
+                                ? 'Các bước (${detail.totalStepsCount})'
+                                : 'Procedure (${detail.totalStepsCount})',
                             selected: _sectionTab == 1,
                             onTap: () => setState(() => _sectionTab = 1),
                           ),
@@ -792,50 +970,88 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                         ),
                         if (!detail.isLocked) ...[
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.bgSurface,
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: AppColors.borderHairline),
+                              border: Border.all(
+                                color: AppColors.borderHairline,
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 InkWell(
-                                  onTap: _servings > 1 ? () => setState(() => _servings--) : null,
+                                  onTap: _servings > 1
+                                      ? () => setState(() => _servings--)
+                                      : null,
                                   child: const Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    child: Icon(Icons.remove_rounded, size: 15, color: AppColors.textPrimary),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    child: Icon(
+                                      Icons.remove_rounded,
+                                      size: 15,
+                                      color: AppColors.textPrimary,
+                                    ),
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                                  child: Text('$_servings', style: AppTypography.mono(color: AppColors.textPrimary, fontSize: 12)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                  ),
+                                  child: Text(
+                                    '$_servings',
+                                    style: AppTypography.mono(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
                                 ),
                                 InkWell(
-                                  onTap: _servings < 20 ? () => setState(() => _servings++) : null,
+                                  onTap: _servings < 20
+                                      ? () => setState(() => _servings++)
+                                      : null,
                                   child: const Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    child: Icon(Icons.add_rounded, size: 15, color: AppColors.brandTerracotta),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    child: Icon(
+                                      Icons.add_rounded,
+                                      size: 15,
+                                      color: AppColors.brandTerracotta,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const EditorialBadge(label: 'Metric', tone: EditorialBadgeTone.paid),
+                          const EditorialBadge(
+                            label: 'Metric',
+                            tone: EditorialBadgeTone.paid,
+                          ),
                         ],
                       ],
                     ),
                     const SizedBox(height: 10),
                     Card(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                         child: Column(
                           children: [
                             ...detail.ingredients.asMap().entries.map((entry) {
                               final ing = entry.value;
-                              final isLast = entry.key == detail.ingredients.length - 1;
+                              final isLast =
+                                  entry.key == detail.ingredients.length - 1;
                               final checked = _checkedIds.contains(ing.id);
                               return Column(
                                 children: [
@@ -848,41 +1064,59 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                                       }
                                     }),
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 11),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 11,
+                                      ),
                                       child: Row(
                                         children: [
                                           Container(
                                             width: 20,
                                             height: 20,
                                             decoration: BoxDecoration(
-                                              color: checked ? AppColors.accentSage : Colors.transparent,
+                                              color: checked
+                                                  ? AppColors.accentSage
+                                                  : Colors.transparent,
                                               shape: BoxShape.circle,
                                               border: Border.all(
-                                                color: checked ? AppColors.accentSage : AppColors.borderStrong,
+                                                color: checked
+                                                    ? AppColors.accentSage
+                                                    : AppColors.borderStrong,
                                                 width: 1.5,
                                               ),
                                             ),
                                             child: checked
-                                                ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
+                                                ? const Icon(
+                                                    Icons.check_rounded,
+                                                    size: 13,
+                                                    color: Colors.white,
+                                                  )
                                                 : null,
                                           ),
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
                                               ing.name,
-                                              style: AppTypography.uiBody(
-                                                fontSize: 13.5,
-                                                color: checked ? AppColors.textMuted : AppColors.textPrimary,
-                                              ).copyWith(
-                                                decoration: checked ? TextDecoration.lineThrough : null,
-                                              ),
+                                              style:
+                                                  AppTypography.uiBody(
+                                                    fontSize: 13.5,
+                                                    color: checked
+                                                        ? AppColors.textMuted
+                                                        : AppColors.textPrimary,
+                                                  ).copyWith(
+                                                    decoration: checked
+                                                        ? TextDecoration
+                                                              .lineThrough
+                                                        : null,
+                                                  ),
                                             ),
                                           ),
                                           const SizedBox(width: 8),
                                           Text(
                                             _scaledQuantity(ing),
                                             style: AppTypography.mono(
-                                              color: checked ? AppColors.textMuted : AppColors.textSecondary,
+                                              color: checked
+                                                  ? AppColors.textMuted
+                                                  : AppColors.textSecondary,
                                               fontSize: 11.5,
                                             ),
                                           ),
@@ -894,13 +1128,20 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                                 ],
                               );
                             }),
-                            if (detail.isLocked && detail.totalIngredientsCount > detail.ingredients.length) ...[
+                            if (detail.isLocked &&
+                                detail.totalIngredientsCount >
+                                    detail.ingredients.length) ...[
                               const Divider(height: 1),
                               Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
                                 child: Text(
                                   '+ ${detail.totalIngredientsCount - detail.ingredients.length} ${s.isVi ? 'nguyên liệu &' : 'locked ingredients &'} ${detail.totalStepsCount} ${s.isVi ? 'bước nấu được bảo vệ phía máy chủ' : 'server-locked cooking steps'}',
-                                  style: AppTypography.chefQuote(color: AppColors.textSecondary, fontSize: 13),
+                                  style: AppTypography.chefQuote(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
@@ -921,7 +1162,10 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                       },
                     )
                   else ...[
-                    Text(s.isVi ? 'Các Bước Thực Hiện' : 'Cooking Procedure', style: AppTypography.serifLg()),
+                    Text(
+                      s.isVi ? 'Các Bước Thực Hiện' : 'Cooking Procedure',
+                      style: AppTypography.serifLg(),
+                    ),
                     const SizedBox(height: 12),
                     ...detail.steps.asMap().entries.map((entry) {
                       final st = entry.value;
@@ -938,19 +1182,27 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                                   decoration: BoxDecoration(
                                     color: AppColors.bgSurface,
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: AppColors.brandTerracotta, width: 1.4),
+                                    border: Border.all(
+                                      color: AppColors.brandTerracotta,
+                                      width: 1.4,
+                                    ),
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
                                     st.stepNumber.toString().padLeft(2, '0'),
-                                    style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 10.5),
+                                    style: AppTypography.mono(
+                                      color: AppColors.brandTerracotta,
+                                      fontSize: 10.5,
+                                    ),
                                   ),
                                 ),
                                 if (!isLast)
                                   Expanded(
                                     child: Container(
                                       width: 1.5,
-                                      margin: const EdgeInsets.symmetric(vertical: 4),
+                                      margin: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
                                       color: AppColors.borderHairline,
                                     ),
                                   ),
@@ -959,14 +1211,22 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Padding(
-                                padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+                                padding: EdgeInsets.only(
+                                  bottom: isLast ? 0 : 12,
+                                ),
                                 child: Card(
                                   child: Padding(
                                     padding: const EdgeInsets.all(14),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(st.instruction, style: AppTypography.uiBody(fontSize: 13.5)),
+                                        Text(
+                                          st.instruction,
+                                          style: AppTypography.uiBody(
+                                            fontSize: 13.5,
+                                          ),
+                                        ),
                                         if (st.timerSeconds > 0) ...[
                                           const SizedBox(height: 10),
                                           EditorialBadge(
@@ -1007,9 +1267,21 @@ class _StatCell extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(label, style: AppTypography.mono(color: AppColors.textMuted, fontSize: 9.5)),
+          Text(
+            label,
+            style: AppTypography.mono(
+              color: AppColors.textMuted,
+              fontSize: 9.5,
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(value, style: AppTypography.uiBody(fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(
+            value,
+            style: AppTypography.uiBody(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
         ],
       ),
     );
@@ -1028,7 +1300,11 @@ class _DetailSegmentTab extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _DetailSegmentTab({required this.label, required this.selected, required this.onTap});
+  const _DetailSegmentTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1045,7 +1321,11 @@ class _DetailSegmentTab extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: AppTypography.uiLabel(color: selected ? AppColors.brandTerracotta : AppColors.textSecondary),
+          style: AppTypography.uiLabel(
+            color: selected
+                ? AppColors.brandTerracotta
+                : AppColors.textSecondary,
+          ),
         ),
       ),
     );
@@ -1119,18 +1399,26 @@ class _AccessFilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? activeColor : AppColors.bgSurface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? activeColor : AppColors.borderHairline),
+          border: Border.all(
+            color: selected ? activeColor : AppColors.borderHairline,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 13, color: selected ? Colors.white : AppColors.textSecondary),
+              Icon(
+                icon,
+                size: 13,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
               const SizedBox(width: 5),
             ],
             Text(
               label,
-              style: AppTypography.uiLabel(color: selected ? Colors.white : AppColors.textSecondary),
+              style: AppTypography.uiLabel(
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
             ),
           ],
         ),

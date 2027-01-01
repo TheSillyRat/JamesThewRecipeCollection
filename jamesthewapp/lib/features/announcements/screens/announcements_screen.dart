@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/providers/locale_provider.dart';
@@ -36,7 +37,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.bgCanvas,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (_) => _WinnerDetailSheet(item: item),
     );
   }
@@ -46,12 +49,17 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
     final s = context.watch<LocaleProvider>().s;
     final state = context.watch<AnnouncementsProvider>();
 
-    final archiveItems = state.items.length > 1 ? state.items.sublist(1) : const <AnnouncementModel>[];
+    final archiveItems = state.items.length > 1
+        ? state.items.sublist(1)
+        : const <AnnouncementModel>[];
     final groupedArchive = <int, List<AnnouncementModel>>{};
     for (final item in archiveItems) {
-      groupedArchive.putIfAbsent(item.publishedAt.toLocal().year, () => []).add(item);
+      groupedArchive
+          .putIfAbsent(item.publishedAt.toLocal().year, () => [])
+          .add(item);
     }
-    final sortedYears = groupedArchive.keys.toList()..sort((a, b) => b.compareTo(a));
+    final sortedYears = groupedArchive.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
 
     return RefreshIndicator(
       color: AppColors.brandTerracotta,
@@ -65,13 +73,19 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.announcementsKicker, style: AppTypography.kicker(color: AppColors.accentBrass)),
+                  Text(
+                    s.announcementsKicker,
+                    style: AppTypography.kicker(color: AppColors.accentBrass),
+                  ),
                   const SizedBox(height: 4),
                   Text(s.announcementsTitle, style: AppTypography.serifXl()),
                   if (state.justPublished != null) ...[
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.accentSageTint,
                         borderRadius: BorderRadius.circular(14),
@@ -79,17 +93,27 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.bolt_rounded, size: 18, color: AppColors.accentSage),
+                          const Icon(
+                            Icons.bolt_rounded,
+                            size: 18,
+                            color: AppColors.accentSage,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               '${s.liveWinnerSynced} ${state.justPublished!.winnerDisplayName}',
-                              style: AppTypography.uiLabel(color: AppColors.accentSage),
+                              style: AppTypography.uiLabel(
+                                color: AppColors.accentSage,
+                              ),
                             ),
                           ),
                           IconButton(
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.accentSage),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: AppColors.accentSage,
+                            ),
                             onPressed: state.dismissLiveBanner,
                           ),
                         ],
@@ -102,22 +126,33 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
           ),
           if (state.isLoading && state.items.isEmpty)
             const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator(color: AppColors.brandTerracotta)),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.brandTerracotta,
+                ),
+              ),
             )
           else if (state.error != null && state.items.isEmpty)
             SliverFillRemaining(
               child: EditorialEmptyState(
                 icon: Icons.error_outline_rounded,
-                title: s.isVi ? 'Không tải được thông báo' : 'Could not load announcements',
+                title: s.isVi
+                    ? 'Không tải được thông báo'
+                    : 'Could not load announcements',
                 message: state.error!,
-                action: ElevatedButton(onPressed: state.loadAnnouncements, child: Text(s.retry)),
+                action: ElevatedButton(
+                  onPressed: state.loadAnnouncements,
+                  child: Text(s.retry),
+                ),
               ),
             )
           else if (state.items.isEmpty)
             SliverFillRemaining(
               child: EditorialEmptyState(
                 icon: Icons.emoji_events_outlined,
-                title: s.isVi ? 'Chưa có kết quả cuộc thi nào' : 'No winners announced yet',
+                title: s.isVi
+                    ? 'Chưa có kết quả cuộc thi nào'
+                    : 'No winners announced yet',
                 message: s.isVi
                     ? 'Khi Chef James công bố quán quân mới, kết quả sẽ hiển thị tức thì tại đây.'
                     : 'Once Chef James publishes an official contest winner, it appears here immediately.',
@@ -129,7 +164,8 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
                 child: _WinnerSpotlightSection(
                   item: state.items.first,
-                  onViewDetails: () => _openWinnerDetailSheet(state.items.first),
+                  onViewDetails: () =>
+                      _openWinnerDetailSheet(state.items.first),
                 ),
               ),
             ),
@@ -182,12 +218,16 @@ class _WinnerSpotlightSection extends StatelessWidget {
   final AnnouncementModel item;
   final VoidCallback onViewDetails;
 
-  const _WinnerSpotlightSection({required this.item, required this.onViewDetails});
+  const _WinnerSpotlightSection({
+    required this.item,
+    required this.onViewDetails,
+  });
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<LocaleProvider>().s;
-    final dateStr = DateFormat('MMM dd, yyyy').format(item.publishedAt.toLocal());
+    final dateStr = DateFormat('MMM dd, yyyy')
+        .format(item.publishedAt.toLocal());
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,13 +238,19 @@ class _WinnerSpotlightSection extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: EditorialImage(imageUrl: item.winningDishImageUrl, width: double.infinity, height: 215),
+              child: EditorialImage(
+                imageUrl: item.winningDishImageUrl,
+                width: double.infinity,
+                height: 215,
+              ),
             ),
             Positioned(
               top: 12,
               left: 12,
               child: EditorialBadge(
-                label: s.isVi ? 'GIẢI NHẤT · QUÁN QUÂN MỚI NHẤT' : 'FIRST PLACE · LATEST WINNER',
+                label: s.isVi
+                    ? 'GIẢI NHẤT · QUÁN QUÂN MỚI NHẤT'
+                    : 'FIRST PLACE · LATEST WINNER',
                 tone: EditorialBadgeTone.terracottaSolid,
               ),
             ),
@@ -213,7 +259,10 @@ class _WinnerSpotlightSection extends StatelessWidget {
               right: 14,
               bottom: -20,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.bgSurface,
                   borderRadius: BorderRadius.circular(999),
@@ -234,9 +283,17 @@ class _WinnerSpotlightSection extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.brandTerracottaTint,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.brandTerracotta.withValues(alpha: 0.25)),
+                        border: Border.all(
+                          color: AppColors.brandTerracotta.withValues(
+                            alpha: 0.25,
+                          ),
+                        ),
                       ),
-                      child: const Icon(Icons.emoji_events_outlined, size: 17, color: AppColors.brandTerracotta),
+                      child: const Icon(
+                        Icons.emoji_events_outlined,
+                        size: 17,
+                        color: AppColors.brandTerracotta,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -247,13 +304,19 @@ class _WinnerSpotlightSection extends StatelessWidget {
                             '${s.isVi ? 'Quán quân' : 'Winner'}: ${item.winnerDisplayName} (${item.isGuestWinner ? 'Guest' : 'Member'})',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.uiBody(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: AppTypography.uiBody(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           Text(
                             '${item.contestTitle} · $dateStr',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 11.5),
+                            style: AppTypography.uiBody(
+                              color: AppColors.textMuted,
+                              fontSize: 11.5,
+                            ),
                           ),
                         ],
                       ),
@@ -265,7 +328,10 @@ class _WinnerSpotlightSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 30),
-        Text(item.winningDishTitle, style: AppTypography.serifLg().copyWith(fontSize: 22)),
+        Text(
+          item.winningDishTitle,
+          style: AppTypography.serifLg().copyWith(fontSize: 22),
+        ),
         const SizedBox(height: 10),
         // Figma M06 horizontal score / metadata chips
         Wrap(
@@ -273,7 +339,11 @@ class _WinnerSpotlightSection extends StatelessWidget {
           runSpacing: 6,
           children: [
             _MetaChip(label: '${s.isVi ? 'Loại' : 'Type'} · ${item.entryType}'),
-            _MetaChip(label: item.isGuestWinner ? (s.isVi ? 'Khách dự thi' : 'Guest Entrant') : (s.isVi ? 'Thành viên' : 'Site Member')),
+            _MetaChip(
+              label: item.isGuestWinner
+                  ? (s.isVi ? 'Khách dự thi' : 'Guest Entrant')
+                  : (s.isVi ? 'Thành viên' : 'Site Member'),
+            ),
             if (item.totalScore != null)
               _MetaChip(
                 label: 'Total ${item.totalScore}/30',
@@ -307,7 +377,10 @@ class _WinnerSpotlightSection extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       'JT',
-                      style: AppTypography.serifMd().copyWith(fontSize: 12, color: AppColors.brandTerracotta),
+                      style: AppTypography.serifMd().copyWith(
+                        fontSize: 12,
+                        color: AppColors.brandTerracotta,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -316,12 +389,22 @@ class _WinnerSpotlightSection extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          s.isVi ? 'Nhận xét của Chef James' : "Chef James's Note",
-                          style: AppTypography.uiBody(fontWeight: FontWeight.w700, fontSize: 13.5),
+                          s.isVi
+                              ? 'Nhận xét của Chef James'
+                              : "Chef James's Note",
+                          style: AppTypography.uiBody(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
                         ),
                         Text(
-                          s.isVi ? 'Đánh giá chính thức từ Ban giám khảo' : 'Official Judge Commentary',
-                          style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 11.5),
+                          s.isVi
+                              ? 'Đánh giá chính thức từ Ban giám khảo'
+                              : 'Official Judge Commentary',
+                          style: AppTypography.uiBody(
+                            color: AppColors.textMuted,
+                            fontSize: 11.5,
+                          ),
                         ),
                       ],
                     ),
@@ -329,8 +412,12 @@ class _WinnerSpotlightSection extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text('"${item.chefNotes}"', style: AppTypography.chefQuote(fontSize: 14.5)),
-              if (item.contestPrize != null && item.contestPrize!.isNotEmpty) ...[
+              Text(
+                '"${item.chefNotes}"',
+                style: AppTypography.chefQuote(fontSize: 14.5),
+              ),
+              if (item.contestPrize != null &&
+                  item.contestPrize!.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(
                   '${s.isVi ? 'Giải thưởng' : 'Prize'}: ${item.contestPrize}',
@@ -340,10 +427,17 @@ class _WinnerSpotlightSection extends StatelessWidget {
               const SizedBox(height: 14),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
                 ),
                 onPressed: onViewDetails,
-                child: Text(s.isVi ? 'Xem chi tiết bài thắng giải →' : 'View Winning Entry →'),
+                child: Text(
+                  s.isVi
+                      ? 'Xem chi tiết bài thắng giải →'
+                      : 'View Winning Entry →',
+                ),
               ),
             ],
           ),
@@ -367,7 +461,9 @@ class _MetaChip extends StatelessWidget {
         color: highlighted ? AppColors.accentSageTint : AppColors.bgSurface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: highlighted ? AppColors.accentSage.withValues(alpha: 0.45) : AppColors.borderHairline,
+          color: highlighted
+              ? AppColors.accentSage.withValues(alpha: 0.45)
+              : AppColors.borderHairline,
         ),
       ),
       child: Text(
@@ -440,7 +536,10 @@ class _YearArchiveAccordion extends StatelessWidget {
                 itemCount: items.length,
                 itemBuilder: (_, idx) {
                   final item = items[idx];
-                  return _ArchivePhotoTile(item: item, onTap: () => onSelectItem(item));
+                  return _ArchivePhotoTile(
+                    item: item,
+                    onTap: () => onSelectItem(item),
+                  );
                 },
               ),
             ),
@@ -467,7 +566,11 @@ class _ArchivePhotoTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            EditorialImage(imageUrl: item.winningDishImageUrl, width: double.infinity, height: double.infinity),
+            EditorialImage(
+              imageUrl: item.winningDishImageUrl,
+              width: double.infinity,
+              height: double.infinity,
+            ),
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -491,7 +594,11 @@ class _ArchivePhotoTile extends StatelessWidget {
                   color: AppColors.iconChipBg.withValues(alpha: 0.95),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.emoji_events_outlined, size: 15, color: AppColors.brandTerracotta),
+                child: const Icon(
+                  Icons.emoji_events_outlined,
+                  size: 15,
+                  color: AppColors.brandTerracotta,
+                ),
               ),
             ),
             if (item.totalScore != null)
@@ -514,14 +621,18 @@ class _ArchivePhotoTile extends StatelessWidget {
                     item.winningDishTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.serifMd(color: Colors.white).copyWith(fontSize: 14, height: 1.2),
+                    style: AppTypography.serifMd(color: Colors.white)
+                        .copyWith(fontSize: 14, height: 1.2),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${item.winnerDisplayName} · ${item.isGuestWinner ? 'Guest' : 'Member'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.uiBody(color: Colors.white.withValues(alpha: 0.88), fontSize: 11),
+                    style: AppTypography.uiBody(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -540,7 +651,8 @@ class _WinnerDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<LocaleProvider>().s;
-    final dateStr = DateFormat('MMM dd, yyyy').format(item.publishedAt.toLocal());
+    final dateStr = DateFormat('MMM dd, yyyy')
+        .format(item.publishedAt.toLocal());
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -553,7 +665,11 @@ class _WinnerDetailSheet extends StatelessWidget {
             const SizedBox(height: 14),
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: EditorialImage(imageUrl: item.winningDishImageUrl, width: double.infinity, height: 200),
+              child: EditorialImage(
+                imageUrl: item.winningDishImageUrl,
+                width: double.infinity,
+                height: 200,
+              ),
             ),
             const SizedBox(height: 14),
             Wrap(
@@ -566,7 +682,10 @@ class _WinnerDetailSheet extends StatelessWidget {
                   icon: Icons.emoji_events_outlined,
                 ),
                 if (item.totalScore != null)
-                  EditorialBadge(label: 'TOTAL ${item.totalScore}/30', tone: EditorialBadgeTone.paid),
+                  EditorialBadge(
+                    label: 'TOTAL ${item.totalScore}/30',
+                    tone: EditorialBadgeTone.paid,
+                  ),
               ],
             ),
             const SizedBox(height: 10),
@@ -574,12 +693,18 @@ class _WinnerDetailSheet extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${item.contestTitle} · $dateStr',
-              style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10.5),
+              style: AppTypography.mono(
+                color: AppColors.accentBrass,
+                fontSize: 10.5,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               '${s.isVi ? 'Quán quân' : 'Winner'}: ${item.winnerDisplayName} (${item.winnerRoleLabel})',
-              style: AppTypography.uiBody(fontWeight: FontWeight.w600, fontSize: 13.5),
+              style: AppTypography.uiBody(
+                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+              ),
             ),
             const SizedBox(height: 12),
             Container(
@@ -593,9 +718,18 @@ class _WinnerDetailSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('"${item.chefNotes}"', style: AppTypography.chefQuote(fontSize: 14.5)),
+                  Text(
+                    '"${item.chefNotes}"',
+                    style: AppTypography.chefQuote(fontSize: 14.5),
+                  ),
                   const SizedBox(height: 6),
-                  Text('— CHEF JAMES THEW · HEAD CHEF', style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10)),
+                  Text(
+                    '— CHEF JAMES THEW · HEAD CHEF',
+                    style: AppTypography.mono(
+                      color: AppColors.accentBrass,
+                      fontSize: 10,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -603,7 +737,10 @@ class _WinnerDetailSheet extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 '${s.isVi ? 'Giải thưởng' : 'Prize'}: ${item.contestPrize}',
-                style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+                style: AppTypography.uiBody(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ],
           ],

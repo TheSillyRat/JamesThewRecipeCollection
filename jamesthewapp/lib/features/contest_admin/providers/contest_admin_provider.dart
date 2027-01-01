@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/events/announcement_sync_bus.dart';
 import '../../announcements/models/announcement_model.dart';
 import '../models/contest_admin_models.dart';
@@ -58,19 +59,24 @@ class ContestAdminProvider extends ChangeNotifier {
     await loadContests();
   }
 
-  Future<ContestAdminModel> createContest(UpsertContestPayload payload) => _mutate(() async {
+  Future<ContestAdminModel> createContest(UpsertContestPayload payload) =>
+      _mutate(() async {
         final created = await _service.createContest(payload);
         await loadContests();
         return created;
       });
 
-  Future<ContestAdminModel> updateContest(int id, UpsertContestPayload payload) => _mutate(() async {
-        final updated = await _service.updateContest(id, payload);
-        await loadContests();
-        return updated;
-      });
+  Future<ContestAdminModel> updateContest(
+    int id,
+    UpsertContestPayload payload,
+  ) => _mutate(() async {
+    final updated = await _service.updateContest(id, payload);
+    await loadContests();
+    return updated;
+  });
 
-  Future<ContestAdminModel> transitionStatus(int id, String targetStatus) => _mutate(() async {
+  Future<ContestAdminModel> transitionStatus(int id, String targetStatus) =>
+      _mutate(() async {
         final updated = await _service.updateStatus(id, targetStatus);
         final idx = _contests.indexWhere((c) => c.id == id);
         if (idx >= 0) _contests[idx] = updated;
@@ -78,9 +84,9 @@ class ContestAdminProvider extends ChangeNotifier {
       });
 
   Future<void> deleteContest(int id) => _mutate(() async {
-        await _service.deleteContest(id);
-        _contests.removeWhere((c) => c.id == id);
-      });
+    await _service.deleteContest(id);
+    _contests.removeWhere((c) => c.id == id);
+  });
 
   Future<void> loadEntries(int contestId) async {
     _isLoadingEntries = true;
@@ -97,20 +103,25 @@ class ContestAdminProvider extends ChangeNotifier {
     }
   }
 
-  Future<ContestEntryReviewModel> judgeEntry(int contestId, int entryId, JudgeEntryPayload payload) =>
-      _mutate(() async {
-        final updated = await _service.judgeEntry(contestId, entryId, payload);
-        final idx = _entries.indexWhere((e) => e.id == entryId);
-        if (idx >= 0) _entries[idx] = updated;
-        await loadContests();
-        return updated;
-      });
+  Future<ContestEntryReviewModel> judgeEntry(
+    int contestId,
+    int entryId,
+    JudgeEntryPayload payload,
+  ) => _mutate(() async {
+    final updated = await _service.judgeEntry(contestId, entryId, payload);
+    final idx = _entries.indexWhere((e) => e.id == entryId);
+    if (idx >= 0) _entries[idx] = updated;
+    await loadContests();
+    return updated;
+  });
 
-  Future<AnnouncementModel> selectWinnerAndPublish(int contestId, AnnounceWinnerPayload payload) =>
-      _mutate(() async {
-        final published = await _service.announceWinner(contestId, payload);
-        _syncBus.publish(published);
-        await Future.wait([loadEntries(contestId), loadContests()]);
-        return published;
-      });
+  Future<AnnouncementModel> selectWinnerAndPublish(
+    int contestId,
+    AnnounceWinnerPayload payload,
+  ) => _mutate(() async {
+    final published = await _service.announceWinner(contestId, payload);
+    _syncBus.publish(published);
+    await Future.wait([loadEntries(contestId), loadContests()]);
+    return published;
+  });
 }

@@ -15,12 +15,16 @@ class ApiConfig {
     return 'http://localhost:5172';
   }
 
-  static String get baseUrl => _envApiUrl.isNotEmpty ? _envApiUrl : '$hostOrigin/api/v1';
+  static String get baseUrl =>
+      _envApiUrl.isNotEmpty ? _envApiUrl : '$hostOrigin/api/v1';
 
   static String? resolveMediaUrl(String? path) {
     if (path == null || path.trim().isEmpty) return null;
     final trimmed = path.trim();
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
-    return trimmed.startsWith('/') ? '$hostOrigin$trimmed' : '$hostOrigin/$trimmed';
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
+      return trimmed;
+    return trimmed.startsWith('/')
+        ? '$hostOrigin$trimmed'
+        : '$hostOrigin/$trimmed';
   }
 }

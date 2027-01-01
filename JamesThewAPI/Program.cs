@@ -22,6 +22,13 @@ builder.Services.AddScoped<IAnnouncementService, AnnouncementService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
+builder.Services.Configure<JamesThewAPI.Infrastructure.Payments.PayPalSettings>(builder.Configuration.GetSection("PayPal"));
+builder.Services.AddHttpClient<IPayPalClient, JamesThewAPI.Infrastructure.Payments.PayPalClient>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+
 builder.Services.AddCors(options =>
     options.AddPolicy("DevClients", p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 

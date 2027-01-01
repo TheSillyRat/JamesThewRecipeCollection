@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/tip_model.dart';
 import '../services/tip_service.dart';
 
@@ -48,7 +50,12 @@ class TipsProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result = await _service.getTips(page: 1, pageSize: 10, scope: _scope, searchQuery: _searchQuery);
+      final result = await _service.getTips(
+        page: 1,
+        pageSize: 10,
+        scope: _scope,
+        searchQuery: _searchQuery,
+      );
       _tips = List.of(result.items);
       _page = result.page;
       _totalCount = result.totalCount;
@@ -68,7 +75,12 @@ class TipsProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final next = await _service.getTips(page: _page + 1, pageSize: 10, scope: _scope, searchQuery: _searchQuery);
+      final next = await _service.getTips(
+        page: _page + 1,
+        pageSize: 10,
+        scope: _scope,
+        searchQuery: _searchQuery,
+      );
       _tips.addAll(next.items);
       _page = next.page;
       _totalCount = next.totalCount;
@@ -96,12 +108,13 @@ class TipsProvider extends ChangeNotifier {
   Future<TipModel> fetchFullTip(int id) => _service.getTipById(id);
 
   Future<TipModel> createTip(UpsertTipPayload payload) => _mutate(() async {
-        final created = await _service.createTip(payload);
-        await loadInitial();
-        return created;
-      });
+    final created = await _service.createTip(payload);
+    await loadInitial();
+    return created;
+  });
 
-  Future<TipModel> updateTip(int id, UpsertTipPayload payload) => _mutate(() async {
+  Future<TipModel> updateTip(int id, UpsertTipPayload payload) =>
+      _mutate(() async {
         final updated = await _service.updateTip(id, payload);
         final idx = _tips.indexWhere((t) => t.id == id);
         if (idx >= 0) {
@@ -113,10 +126,10 @@ class TipsProvider extends ChangeNotifier {
       });
 
   Future<void> deleteTip(int id) => _mutate(() async {
-        await _service.deleteTip(id);
-        _tips.removeWhere((t) => t.id == id);
-        _totalCount = (_totalCount - 1).clamp(0, 999999);
-      });
+    await _service.deleteTip(id);
+    _tips.removeWhere((t) => t.id == id);
+    _totalCount = (_totalCount - 1).clamp(0, 999999);
+  });
 
   @override
   void dispose() {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/providers/auth_provider.dart';
@@ -39,14 +40,19 @@ class _TipsScreenState extends State<TipsScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final provider = context.read<TipsProvider>();
-        provider.loadInitial(overrideScope: auth.isGuest && provider.scope == 'mine' ? 'all' : null);
+        provider.loadInitial(
+          overrideScope: auth.isGuest && provider.scope == 'mine'
+              ? 'all'
+              : null,
+        );
       });
     }
   }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       context.read<TipsProvider>().loadNextPage();
     }
   }
@@ -67,14 +73,19 @@ class _TipsScreenState extends State<TipsScreen> {
       await showDevRoleSwitcherSheet(context);
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TipFormScreen()));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const TipFormScreen()));
   }
 
   Future<void> _openEditTip(TipModel tip) async {
     try {
       final full = await context.read<TipsProvider>().fetchFullTip(tip.id);
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TipFormScreen(existingTip: full)));
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TipFormScreen(existingTip: full),
+        ),
+      );
     } catch (e) {
       if (mounted) showSnack(context, e.toString());
     }
@@ -94,7 +105,11 @@ class _TipsScreenState extends State<TipsScreen> {
 
     try {
       await context.read<TipsProvider>().deleteTip(tip.id);
-      if (mounted) showSnack(context, s.isVi ? 'Đã xóa mẹo nấu ăn.' : 'Cooking tip deleted.');
+      if (mounted)
+        showSnack(
+          context,
+          s.isVi ? 'Đã xóa mẹo nấu ăn.' : 'Cooking tip deleted.',
+        );
     } catch (e) {
       if (mounted) showSnack(context, e.toString());
     }
@@ -105,7 +120,9 @@ class _TipsScreenState extends State<TipsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.bgCanvas,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (ctx) => _TipReaderSheet(
         tip: tip,
         onEdit: () {
@@ -149,7 +166,10 @@ class _TipsScreenState extends State<TipsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         onPressed: _openCreateTip,
         icon: const Icon(Icons.add_rounded, size: 19),
-        label: Text(s.newTip, style: AppTypography.uiLabel(color: Colors.white)),
+        label: Text(
+          s.newTip,
+          style: AppTypography.uiLabel(color: Colors.white),
+        ),
       ),
       body: RefreshIndicator(
         color: AppColors.brandTerracotta,
@@ -170,7 +190,10 @@ class _TipsScreenState extends State<TipsScreen> {
                     const SizedBox(height: 12),
                     // Figma M10 warm cream summary metrics strip
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.bgGoldCard,
                         borderRadius: BorderRadius.circular(14),
@@ -182,12 +205,20 @@ class _TipsScreenState extends State<TipsScreen> {
                             count: '${state.totalCount}',
                             label: s.isVi ? 'Bài viết' : 'Published',
                           ),
-                          Container(width: 1, height: 18, color: AppColors.borderGoldSoft),
+                          Container(
+                            width: 1,
+                            height: 18,
+                            color: AppColors.borderGoldSoft,
+                          ),
                           _SummaryMetric(
                             count: '$freeCount',
                             label: s.isVi ? 'Miễn phí' : 'Free',
                           ),
-                          Container(width: 1, height: 18, color: AppColors.borderGoldSoft),
+                          Container(
+                            width: 1,
+                            height: 18,
+                            color: AppColors.borderGoldSoft,
+                          ),
                           _SummaryMetric(
                             count: '$memberCount',
                             label: s.isVi ? 'Thành viên' : 'Members',
@@ -198,7 +229,9 @@ class _TipsScreenState extends State<TipsScreen> {
                     const SizedBox(height: 12),
                     EditorialSearchBar(
                       controller: _searchController,
-                      hintText: s.isVi ? 'Tìm mẹo nấu ăn...' : 'Search culinary tips...',
+                      hintText: s.isVi
+                          ? 'Tìm mẹo nấu ăn...'
+                          : 'Search culinary tips...',
                       onChanged: (v) {
                         state.setSearchQuery(v);
                         setState(() {});
@@ -229,22 +262,33 @@ class _TipsScreenState extends State<TipsScreen> {
             ),
             if (state.isLoading && state.tips.isEmpty)
               const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator(color: AppColors.brandTerracotta)),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.brandTerracotta,
+                  ),
+                ),
               )
             else if (state.error != null && state.tips.isEmpty)
               SliverFillRemaining(
                 child: EditorialEmptyState(
                   icon: Icons.error_outline_rounded,
-                  title: s.isVi ? 'Không tải được mẹo bếp' : 'Unable to load cooking tips',
+                  title: s.isVi
+                      ? 'Không tải được mẹo bếp'
+                      : 'Unable to load cooking tips',
                   message: state.error!,
-                  action: ElevatedButton(onPressed: state.loadInitial, child: Text(s.retry)),
+                  action: ElevatedButton(
+                    onPressed: state.loadInitial,
+                    child: Text(s.retry),
+                  ),
                 ),
               )
             else if (state.tips.isEmpty)
               SliverFillRemaining(
                 child: EditorialEmptyState(
                   icon: Icons.lightbulb_outline_rounded,
-                  title: s.isVi ? 'Chưa có mẹo nấu ăn nào' : 'No cooking tips yet',
+                  title: s.isVi
+                      ? 'Chưa có mẹo nấu ăn nào'
+                      : 'No cooking tips yet',
                   message: s.isVi
                       ? 'Hãy chia sẻ mẹo bếp đầu tiên của bạn với cộng đồng.'
                       : 'Share your first kitchen shortcut with the community.',
@@ -266,7 +310,9 @@ class _TipsScreenState extends State<TipsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _TipCard(
                         tip: tip,
-                        isOwnedByMe: auth.currentUserId != null && tip.authorId == auth.currentUserId,
+                        isOwnedByMe:
+                            auth.currentUserId != null &&
+                            tip.authorId == auth.currentUserId,
                         onTap: () => _openTipReader(tip),
                         onEdit: () => _openEditTip(tip),
                         onDelete: () => _confirmDeleteTip(tip),
@@ -294,14 +340,20 @@ class _SummaryMetric extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(count, style: AppTypography.uiLabel(color: AppColors.brandTerracotta)),
+          Text(
+            count,
+            style: AppTypography.uiLabel(color: AppColors.brandTerracotta),
+          ),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+              style: AppTypography.uiBody(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -360,10 +412,16 @@ class _TipCard extends StatelessWidget {
                             width: 22,
                             height: 22,
                             decoration: BoxDecoration(
-                              color: AppColors.textPrimary.withValues(alpha: 0.78),
+                              color: AppColors.textPrimary.withValues(
+                                alpha: 0.78,
+                              ),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.lock_outline_rounded, size: 12, color: Colors.white),
+                            child: const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 12,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                     ],
@@ -380,17 +438,27 @@ class _TipCard extends StatelessWidget {
                           children: [
                             EditorialBadge(
                               label: tip.isFree ? 'FREE' : 'MEMBERS ONLY',
-                              tone: tip.isFree ? EditorialBadgeTone.free : EditorialBadgeTone.paid,
+                              tone: tip.isFree
+                                  ? EditorialBadgeTone.free
+                                  : EditorialBadgeTone.paid,
                             ),
                             Text(
                               'TIP · ${tip.readTimeMinutes} MIN',
-                              style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
+                              style: AppTypography.mono(
+                                color: AppColors.textMuted,
+                                fontSize: 10,
+                              ),
                             ),
                             if (isOwnedByMe)
-                              EditorialBadge(label: s.ownershipBadge.toUpperCase(), tone: EditorialBadgeTone.terracotta),
+                              EditorialBadge(
+                                label: s.ownershipBadge.toUpperCase(),
+                                tone: EditorialBadgeTone.terracotta,
+                              ),
                             if (tip.isFallback)
                               EditorialBadge(
-                                label: tip.resolvedLanguage == 'en' ? s.fallbackEn : s.fallbackVi,
+                                label: tip.resolvedLanguage == 'en'
+                                    ? s.fallbackEn
+                                    : s.fallbackVi,
                                 tone: EditorialBadgeTone.neutral,
                               ),
                           ],
@@ -407,12 +475,18 @@ class _TipCard extends StatelessWidget {
                           tip.summary,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
+                          style: AppTypography.uiBody(
+                            color: AppColors.textSecondary,
+                            fontSize: 12.5,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         Text(
                           '${tip.authorName} · $dateStr',
-                          style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 11.5),
+                          style: AppTypography.uiBody(
+                            color: AppColors.textMuted,
+                            fontSize: 11.5,
+                          ),
                         ),
                       ],
                     ),
@@ -542,12 +616,18 @@ class _TipReaderSheet extends StatelessWidget {
             children: [
               EditorialBadge(
                 label: tip.isFree ? 'FREE TIP' : 'MEMBERS ONLY',
-                tone: tip.isFree ? EditorialBadgeTone.free : EditorialBadgeTone.paid,
-                icon: tip.isLocked ? Icons.lock_outline_rounded : Icons.lightbulb_outline_rounded,
+                tone: tip.isFree
+                    ? EditorialBadgeTone.free
+                    : EditorialBadgeTone.paid,
+                icon: tip.isLocked
+                    ? Icons.lock_outline_rounded
+                    : Icons.lightbulb_outline_rounded,
               ),
               if (tip.isFallback)
                 EditorialBadge(
-                  label: tip.resolvedLanguage == 'en' ? s.fallbackEn : s.fallbackVi,
+                  label: tip.resolvedLanguage == 'en'
+                      ? s.fallbackEn
+                      : s.fallbackVi,
                   tone: EditorialBadgeTone.neutral,
                 ),
             ],
@@ -561,10 +641,15 @@ class _TipReaderSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (tip.isLocked) ...[
-            Text(tip.summary, style: AppTypography.uiBody(color: AppColors.textSecondary)),
+            Text(
+              tip.summary,
+              style: AppTypography.uiBody(color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 16),
             PaywallUnlockCard(
-              title: s.isVi ? 'Mở khóa mẹo bếp 5 sao' : 'Unlock Five-Star Kitchen Wisdom',
+              title: s.isVi
+                  ? 'Mở khóa mẹo bếp 5 sao'
+                  : 'Unlock Five-Star Kitchen Wisdom',
               subtitle: s.isVi
                   ? 'Mẹo chuyên sâu này chỉ dành cho thành viên đang hoạt động.'
                   : 'This chef technique is reserved for active subscribers.',
@@ -574,7 +659,10 @@ class _TipReaderSheet extends StatelessWidget {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(tip.content ?? tip.summary, style: AppTypography.uiBody(fontSize: 15)),
+                child: Text(
+                  tip.content ?? tip.summary,
+                  style: AppTypography.uiBody(fontSize: 15),
+                ),
               ),
             ),
           if (tip.canEdit || tip.canDelete) ...[
@@ -617,7 +705,11 @@ class _ScopeChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _ScopeChip({required this.label, required this.selected, required this.onTap});
+  const _ScopeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -629,9 +721,18 @@ class _ScopeChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.brandTerracotta : AppColors.bgSurface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? AppColors.brandTerracotta : AppColors.borderHairline),
+          border: Border.all(
+            color: selected
+                ? AppColors.brandTerracotta
+                : AppColors.borderHairline,
+          ),
         ),
-        child: Text(label, style: AppTypography.uiLabel(color: selected ? Colors.white : AppColors.textSecondary)),
+        child: Text(
+          label,
+          style: AppTypography.uiLabel(
+            color: selected ? Colors.white : AppColors.textSecondary,
+          ),
+        ),
       ),
     );
   }

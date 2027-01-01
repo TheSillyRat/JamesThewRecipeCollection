@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../core/network/base_client.dart';
+
+import '../../services/network/base_client.dart';
 
 class MediaUploadService {
   final BaseClient _client;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/locale_provider.dart';
 import '../models/profile_model.dart';

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/providers/auth_provider.dart';
@@ -19,7 +20,13 @@ class ContestAdminScreen extends StatefulWidget {
 }
 
 class _ContestAdminScreenState extends State<ContestAdminScreen> {
-  static const _statusFilters = ['all', 'Reviewing', 'Open', 'Upcoming', 'Announced'];
+  static const _statusFilters = [
+    'all',
+    'Reviewing',
+    'Open',
+    'Upcoming',
+    'Announced',
+  ];
   String _lastContextKey = '';
 
   @override
@@ -38,7 +45,10 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
     }
   }
 
-  Future<void> _transitionContest(ContestAdminModel contest, String targetStatus) async {
+  Future<void> _transitionContest(
+    ContestAdminModel contest,
+    String targetStatus,
+  ) async {
     final s = context.read<LocaleProvider>().s;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -61,25 +71,43 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.borderGoldSoft),
                 ),
-                child: const Icon(Icons.sync_alt_rounded, color: AppColors.brandTerracotta, size: 22),
+                child: const Icon(
+                  Icons.sync_alt_rounded,
+                  color: AppColors.brandTerracotta,
+                  size: 22,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
-                s.isVi ? 'Chuyển trạng thái cuộc thi?' : 'Confirm State Transition?',
+                s.isVi
+                    ? 'Chuyển trạng thái cuộc thi?'
+                    : 'Confirm State Transition?',
                 style: AppTypography.serifLg(),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              Text(contest.title, style: AppTypography.uiBody(fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+              Text(
+                contest.title,
+                style: AppTypography.uiBody(fontWeight: FontWeight.w600),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 8),
               EditorialBadge(
-                label: '${contest.status.toUpperCase()}  →  ${targetStatus.toUpperCase()}',
-                tone: targetStatus.toLowerCase() == 'cancelled' ? EditorialBadgeTone.danger : EditorialBadgeTone.terracotta,
+                label:
+                    '${contest.status.toUpperCase()}  →  ${targetStatus.toUpperCase()}',
+                tone: targetStatus.toLowerCase() == 'cancelled'
+                    ? EditorialBadgeTone.danger
+                    : EditorialBadgeTone.terracotta,
               ),
               const SizedBox(height: 18),
               Row(
                 children: [
-                  Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel))),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
@@ -97,7 +125,10 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await context.read<ContestAdminProvider>().transitionStatus(contest.id, targetStatus);
+      await context.read<ContestAdminProvider>().transitionStatus(
+        contest.id,
+        targetStatus,
+      );
       if (mounted) showSnack(context, 'Contest moved to $targetStatus.');
     } catch (e) {
       if (mounted) showSnack(context, e.toString());
@@ -120,7 +151,8 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
 
     try {
       await context.read<ContestAdminProvider>().deleteContest(contest.id);
-      if (mounted) showSnack(context, s.isVi ? 'Đã xóa cuộc thi.' : 'Contest deleted.');
+      if (mounted)
+        showSnack(context, s.isVi ? 'Đã xóa cuộc thi.' : 'Contest deleted.');
     } catch (e) {
       if (mounted) showSnack(context, e.toString());
     }
@@ -145,7 +177,9 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
       );
     }
 
-    final activeCount = state.contests.where((c) => c.status == 'Open' || c.status == 'Reviewing').length;
+    final activeCount = state.contests
+        .where((c) => c.status == 'Open' || c.status == 'Reviewing')
+        .length;
     final announcedCount = state.contests.where((c) => c.isAnnounced).length;
 
     return Scaffold(
@@ -155,9 +189,14 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
         foregroundColor: Colors.white,
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContestFormScreen())),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ContestFormScreen()),
+        ),
         icon: const Icon(Icons.add_rounded, size: 19),
-        label: Text(s.createContest, style: AppTypography.uiLabel(color: Colors.white)),
+        label: Text(
+          s.createContest,
+          style: AppTypography.uiLabel(color: Colors.white),
+        ),
       ),
       body: RefreshIndicator(
         color: AppColors.brandTerracotta,
@@ -171,13 +210,19 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.contestAdminKicker, style: AppTypography.kicker(color: AppColors.accentBrass)),
+                    Text(
+                      s.contestAdminKicker,
+                      style: AppTypography.kicker(color: AppColors.accentBrass),
+                    ),
                     const SizedBox(height: 4),
                     Text(s.contestAdminTitle, style: AppTypography.serifXl()),
                     const SizedBox(height: 12),
                     // Figma M10/W14 warm cream summary metrics strip
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.bgGoldCard,
                         borderRadius: BorderRadius.circular(14),
@@ -185,11 +230,28 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
                       ),
                       child: Row(
                         children: [
-                          _AdminMetric(count: '${state.contests.length}', label: s.isVi ? 'Tổng' : 'Total'),
-                          Container(width: 1, height: 18, color: AppColors.borderGoldSoft),
-                          _AdminMetric(count: '$activeCount', label: s.isVi ? 'Đang mở / Chấm' : 'Active'),
-                          Container(width: 1, height: 18, color: AppColors.borderGoldSoft),
-                          _AdminMetric(count: '$announcedCount', label: s.isVi ? 'Đã công bố' : 'Announced'),
+                          _AdminMetric(
+                            count: '${state.contests.length}',
+                            label: s.isVi ? 'Tổng' : 'Total',
+                          ),
+                          Container(
+                            width: 1,
+                            height: 18,
+                            color: AppColors.borderGoldSoft,
+                          ),
+                          _AdminMetric(
+                            count: '$activeCount',
+                            label: s.isVi ? 'Đang mở / Chấm' : 'Active',
+                          ),
+                          Container(
+                            width: 1,
+                            height: 18,
+                            color: AppColors.borderGoldSoft,
+                          ),
+                          _AdminMetric(
+                            count: '$announcedCount',
+                            label: s.isVi ? 'Đã công bố' : 'Announced',
+                          ),
                         ],
                       ),
                     ),
@@ -198,24 +260,37 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: _statusFilters.map((st) {
-                          final selected = state.statusFilter.toLowerCase() == st.toLowerCase();
+                          final selected =
+                              state.statusFilter.toLowerCase() ==
+                              st.toLowerCase();
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: InkWell(
                               onTap: () => state.setStatusFilter(st),
                               borderRadius: BorderRadius.circular(999),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: selected ? AppColors.brandTerracotta : AppColors.bgSurface,
+                                  color: selected
+                                      ? AppColors.brandTerracotta
+                                      : AppColors.bgSurface,
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
+                                    color: selected
+                                        ? AppColors.brandTerracotta
+                                        : AppColors.borderHairline,
                                   ),
                                 ),
                                 child: Text(
                                   st == 'all' ? s.all : st,
-                                  style: AppTypography.uiLabel(color: selected ? Colors.white : AppColors.textSecondary),
+                                  style: AppTypography.uiLabel(
+                                    color: selected
+                                        ? Colors.white
+                                        : AppColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -229,15 +304,24 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
             ),
             if (state.isLoading && state.contests.isEmpty)
               const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator(color: AppColors.brandTerracotta)),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.brandTerracotta,
+                  ),
+                ),
               )
             else if (state.error != null && state.contests.isEmpty)
               SliverFillRemaining(
                 child: EditorialEmptyState(
                   icon: Icons.error_outline_rounded,
-                  title: s.isVi ? 'Không tải được cuộc thi' : 'Failed to load contests',
+                  title: s.isVi
+                      ? 'Không tải được cuộc thi'
+                      : 'Failed to load contests',
                   message: state.error!,
-                  action: ElevatedButton(onPressed: state.loadContests, child: Text(s.retry)),
+                  action: ElevatedButton(
+                    onPressed: state.loadContests,
+                    child: Text(s.retry),
+                  ),
                 ),
               )
             else if (state.contests.isEmpty)
@@ -245,7 +329,9 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
                 child: EditorialEmptyState(
                   icon: Icons.emoji_events_outlined,
                   title: s.isVi ? 'Chưa có cuộc thi nào' : 'No contests found',
-                  message: s.isVi ? 'Nhấn nút Tạo cuộc thi để khởi tạo mùa thi mới.' : 'Tap New Contest to launch a culinary challenge.',
+                  message: s.isVi
+                      ? 'Nhấn nút Tạo cuộc thi để khởi tạo mùa thi mới.'
+                      : 'Tap New Contest to launch a culinary challenge.',
                 ),
               )
             else
@@ -260,15 +346,25 @@ class _ContestAdminScreenState extends State<ContestAdminScreen> {
                       child: _AdminContestCard(
                         contest: contest,
                         onReviewEntries: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => ContestEntriesReviewScreen(contest: contest)),
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                ContestEntriesReviewScreen(contest: contest),
+                          ),
                         ),
                         onEdit: contest.isAnnounced
                             ? null
                             : () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(builder: (_) => ContestFormScreen(existingContest: contest)),
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ContestFormScreen(
+                                    existingContest: contest,
+                                  ),
                                 ),
-                        onDelete: contest.isAnnounced ? null : () => _confirmDelete(contest),
-                        onTransition: (next) => _transitionContest(contest, next),
+                              ),
+                        onDelete: contest.isAnnounced
+                            ? null
+                            : () => _confirmDelete(contest),
+                        onTransition: (next) =>
+                            _transitionContest(contest, next),
                       ),
                     );
                   },
@@ -292,14 +388,20 @@ class _AdminMetric extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(count, style: AppTypography.uiLabel(color: AppColors.brandTerracotta)),
+          Text(
+            count,
+            style: AppTypography.uiLabel(color: AppColors.brandTerracotta),
+          ),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+              style: AppTypography.uiBody(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -335,8 +437,8 @@ class _AdminContestCard extends StatelessWidget {
           color: contest.status == 'Reviewing'
               ? AppColors.brandTerracotta
               : contest.isAnnounced
-                  ? AppColors.accentBrass
-                  : AppColors.borderHairline,
+              ? AppColors.accentBrass
+              : AppColors.borderHairline,
           width: contest.status == 'Reviewing' ? 1.4 : 1,
         ),
       ),
@@ -350,19 +452,32 @@ class _AdminContestCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 EditorialBadge.contestStatus(contest.status),
-                EditorialBadge(label: contest.entryType.toUpperCase(), tone: EditorialBadgeTone.neutral),
+                EditorialBadge(
+                  label: contest.entryType.toUpperCase(),
+                  tone: EditorialBadgeTone.neutral,
+                ),
                 if (contest.isDeadlinePassed && !contest.isAnnounced)
-                  const EditorialBadge(label: 'DEADLINE PASSED', tone: EditorialBadgeTone.warning, icon: Icons.schedule_rounded),
+                  const EditorialBadge(
+                    label: 'DEADLINE PASSED',
+                    tone: EditorialBadgeTone.warning,
+                    icon: Icons.schedule_rounded,
+                  ),
               ],
             ),
             const SizedBox(height: 10),
-            Text(contest.title, style: AppTypography.serifMd().copyWith(fontSize: 18)),
+            Text(
+              contest.title,
+              style: AppTypography.serifMd().copyWith(fontSize: 18),
+            ),
             const SizedBox(height: 5),
             Text(
               contest.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+              style: AppTypography.uiBody(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 12),
             Container(
@@ -378,18 +493,28 @@ class _AdminContestCard extends StatelessWidget {
                 children: [
                   Text(
                     'WINDOW: ${dateFmt.format(contest.submissionStartAt.toLocal())}  →  ${dateFmt.format(contest.submissionEndAt.toLocal())}',
-                    style: AppTypography.mono(color: AppColors.textSecondary, fontSize: 10),
+                    style: AppTypography.mono(
+                      color: AppColors.textSecondary,
+                      fontSize: 10,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'ENTRIES: ${contest.totalEntries} submitted · ${contest.scoredEntries}/${contest.totalEntries} scored',
-                    style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 11),
+                    style: AppTypography.mono(
+                      color: AppColors.brandTerracotta,
+                      fontSize: 11,
+                    ),
                   ),
-                  if (contest.prizeInfo != null && contest.prizeInfo!.isNotEmpty) ...[
+                  if (contest.prizeInfo != null &&
+                      contest.prizeInfo!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       '${s.isVi ? 'Giải thưởng' : 'Prize'}: ${contest.prizeInfo}',
-                      style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                      style: AppTypography.uiBody(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ],
@@ -398,7 +523,10 @@ class _AdminContestCard extends StatelessWidget {
             if (contest.isAnnounced && contest.winnerName != null) ...[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.bgGoldCard,
                   borderRadius: BorderRadius.circular(12),
@@ -406,12 +534,18 @@ class _AdminContestCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.emoji_events_outlined, size: 16, color: AppColors.accentBrass),
+                    const Icon(
+                      Icons.emoji_events_outlined,
+                      size: 16,
+                      color: AppColors.accentBrass,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Winner: ${contest.winnerName} — ${contest.winnerDishTitle ?? ''}',
-                        style: AppTypography.uiLabel(color: AppColors.accentBrass),
+                        style: AppTypography.uiLabel(
+                          color: AppColors.accentBrass,
+                        ),
                       ),
                     ),
                   ],
@@ -421,8 +555,13 @@ class _AdminContestCard extends StatelessWidget {
             if (contest.allowedNextStatuses.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                s.isVi ? 'CHUYỂN TRẠNG THÁI (STATE MACHINE):' : 'STATE MACHINE TRANSITIONS:',
-                style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
+                s.isVi
+                    ? 'CHUYỂN TRẠNG THÁI (STATE MACHINE):'
+                    : 'STATE MACHINE TRANSITIONS:',
+                style: AppTypography.mono(
+                  color: AppColors.textMuted,
+                  fontSize: 10,
+                ),
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -431,12 +570,25 @@ class _AdminContestCard extends StatelessWidget {
                 children: contest.allowedNextStatuses.map((next) {
                   final isCancel = next.toLowerCase() == 'cancelled';
                   return ActionChip(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-                    backgroundColor: isCancel ? AppColors.bgRoseSoft : AppColors.bgSurface,
-                    side: BorderSide(color: isCancel ? AppColors.borderRoseSoft : AppColors.borderStrong),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    backgroundColor: isCancel
+                        ? AppColors.bgRoseSoft
+                        : AppColors.bgSurface,
+                    side: BorderSide(
+                      color: isCancel
+                          ? AppColors.borderRoseSoft
+                          : AppColors.borderStrong,
+                    ),
                     label: Text(
                       '→ $next',
-                      style: AppTypography.mono(color: isCancel ? AppColors.statusDanger : AppColors.textPrimary, fontSize: 11),
+                      style: AppTypography.mono(
+                        color: isCancel
+                            ? AppColors.statusDanger
+                            : AppColors.textPrimary,
+                        fontSize: 11,
+                      ),
                     ),
                     onPressed: () => onTransition(next),
                   );
@@ -460,14 +612,20 @@ class _AdminContestCard extends StatelessWidget {
                   IconButton(
                     tooltip: s.edit,
                     onPressed: onEdit,
-                    icon: const Icon(Icons.edit_outlined, color: AppColors.textSecondary),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
                 if (onDelete != null)
                   IconButton(
                     tooltip: s.delete,
                     onPressed: onDelete,
-                    icon: const Icon(Icons.delete_outline_rounded, color: AppColors.statusDanger),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.statusDanger,
+                    ),
                   ),
               ],
             ),

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/di/service_locator.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,6 +12,7 @@ import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/locale_provider.dart';
 import '../../../shared/services/media_upload_service.dart';
 import '../../../shared/widgets/editorial_widgets.dart';
+import '../../../shared/widgets/premium_cta_button.dart';
 import '../models/profile_model.dart';
 import '../providers/profile_provider.dart';
 
@@ -84,10 +86,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _pickAvatar() async {
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 800, imageQuality: 85);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 800,
+        imageQuality: 85,
+      );
       if (picked == null) return;
       setState(() => _uploadingAvatar = true);
-      final uploaded = await sl<MediaUploadService>().uploadImage(picked, folder: 'avatars');
+      final uploaded = await sl<MediaUploadService>().uploadImage(
+        picked,
+        folder: 'avatars',
+      );
       if (mounted) setState(() => _avatarUrl = uploaded);
     } catch (e) {
       if (mounted) showSnack(context, e.toString());
@@ -101,7 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final s = context.read<LocaleProvider>().s;
     final provider = context.read<ProfileProvider>();
 
-    String? trimOrNull(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+    String? trimOrNull(TextEditingController c) =>
+        c.text.trim().isEmpty ? null : c.text.trim();
 
     try {
       await provider.saveProfile(
@@ -132,7 +142,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     if (state.isLoading && state.profile == null) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.brandTerracotta));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.brandTerracotta),
+      );
     }
 
     if (state.error != null && state.profile == null) {
@@ -140,7 +152,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         icon: Icons.error_outline_rounded,
         title: s.isVi ? 'Không tải được hồ sơ' : 'Unable to load profile',
         message: state.error!,
-        action: ElevatedButton(onPressed: state.loadProfile, child: Text(s.retry)),
+        action: ElevatedButton(
+          onPressed: state.loadProfile,
+          child: Text(s.retry),
+        ),
       );
     }
 
@@ -161,11 +176,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              Expanded(child: Text(s.profileTitle, style: AppTypography.serifXl())),
+              Expanded(
+                child: Text(s.profileTitle, style: AppTypography.serifXl()),
+              ),
               IconButton(
                 tooltip: s.roleSwitcher,
                 onPressed: () => showDevRoleSwitcherSheet(context),
-                icon: const Icon(Icons.settings_outlined, color: AppColors.textPrimary),
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
@@ -193,26 +213,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const Divider(height: 1),
                 EditorialActionTile(
                   icon: Icons.emoji_events_outlined,
-                  title: s.isVi ? 'Thông Báo Cuộc Thi' : 'Contest Announcements',
-                  subtitle: s.isVi ? 'Quán quân mới nhất & lưu trữ' : 'Latest & archived winners',
+                  title: s.isVi
+                      ? 'Thông Báo Cuộc Thi'
+                      : 'Contest Announcements',
+                  subtitle: s.isVi
+                      ? 'Quán quân mới nhất & lưu trữ'
+                      : 'Latest & archived winners',
                   onTap: () => context.go('/announcements'),
                 ),
                 if (auth.isAdmin) ...[
                   const Divider(height: 1),
                   EditorialActionTile(
                     icon: Icons.gavel_outlined,
-                    title: s.isVi ? 'Cổng Quản Trị Cuộc Thi' : 'Chef James Admin Portal',
+                    title: s.isVi
+                        ? 'Cổng Quản Trị Cuộc Thi'
+                        : 'Chef James Admin Portal',
                     subtitle: s.isVi
                         ? 'Quản lý cuộc thi, chấm bài & công bố quán quân'
                         : 'Manage contests, score entries & publish winners',
                     onTap: widget.onOpenContestAdmin,
                   ),
                 ],
+                if (auth.isMember) ...[
+                  const Divider(height: 1),
+                  EditorialActionTile(
+                    icon: Icons.card_membership_outlined,
+                    title: s.isVi
+                        ? 'Gói thành viên & Lịch sử thanh toán'
+                        : 'My Subscription & Billing History',
+                    subtitle: s.isVi
+                        ? 'Xem biên lai và gia hạn gói'
+                        : 'View receipts & renew plan',
+                    onTap: () => context.push('/membership/manage'),
+                  ),
+                ],
                 const Divider(height: 1),
                 EditorialActionTile(
                   icon: Icons.switch_account_outlined,
                   title: s.roleSwitcher,
-                  subtitle: s.isVi ? 'Đổi vai trò kiểm thử (Guest / Member / Admin)' : 'Switch demo role (Guest / Member / Admin)',
+                  subtitle: s.isVi
+                      ? 'Đổi vai trò kiểm thử (Guest / Member / Admin)'
+                      : 'Switch demo role (Guest / Member / Admin)',
                   onTap: () => showDevRoleSwitcherSheet(context),
                 ),
               ],
@@ -222,7 +263,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 18),
             Text(s.billingHistory, style: AppTypography.serifMd()),
             const SizedBox(height: 8),
-            ...profile.paymentHistory.map((tx) => _buildPaymentCard(tx, dateFmt)),
+            ...profile.paymentHistory.map(
+              (tx) => _buildPaymentCard(tx, dateFmt),
+            ),
           ],
           const SizedBox(height: 18),
           // Figma M12 soft-rose Sign Out pill button
@@ -238,7 +281,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onPressed: () async {
                 await auth.switchToGuest();
                 if (context.mounted) {
-                  showSnack(context, s.isVi ? 'Đã chuyển sang chế độ Khách.' : 'Signed out to Guest mode.');
+                  showSnack(
+                    context,
+                    s.isVi
+                        ? 'Đã chuyển sang chế độ Khách.'
+                        : 'Signed out to Guest mode.',
+                  );
                 }
               },
               child: Text(s.isVi ? 'Đăng xuất' : 'Sign Out'),
@@ -251,10 +299,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildGuestProfileHub(BuildContext context, AppStrings s) {
     final rows = [
-      (s.isVi ? 'Công thức & Mẹo miễn phí' : 'Free Recipes & Tips', s.isVi ? 'Có' : 'Yes', s.isVi ? 'Có' : 'Yes'),
-      (s.isVi ? 'Dự thi & Gửi nhận xét' : 'Enter Contests & Feedback', s.isVi ? 'Có' : 'Yes', s.isVi ? 'Có' : 'Yes'),
-      (s.isVi ? 'Công thức Thành viên' : 'Members-Only Formulas', '—', s.isVi ? 'Tất cả' : 'All'),
-      (s.isVi ? 'Đăng & Sửa bài viết' : 'Publish / Edit Own Posts', '—', s.isVi ? 'Có' : 'Yes'),
+      (
+        s.isVi ? 'Công thức & Mẹo miễn phí' : 'Free Recipes & Tips',
+        s.isVi ? 'Có' : 'Yes',
+        s.isVi ? 'Có' : 'Yes',
+      ),
+      (
+        s.isVi ? 'Dự thi & Gửi nhận xét' : 'Enter Contests & Feedback',
+        s.isVi ? 'Có' : 'Yes',
+        s.isVi ? 'Có' : 'Yes',
+      ),
+      (
+        s.isVi ? 'Công thức Thành viên' : 'Members-Only Formulas',
+        '—',
+        s.isVi ? 'Tất cả' : 'All',
+      ),
+      (
+        s.isVi ? 'Đăng & Sửa bài viết' : 'Publish / Edit Own Posts',
+        '—',
+        s.isVi ? 'Có' : 'Yes',
+      ),
     ];
 
     return ListView(
@@ -276,7 +340,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.borderGoldSoft),
                   ),
-                  child: const Icon(Icons.person_outline_rounded, size: 28, color: AppColors.accentBrass),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    size: 28,
+                    color: AppColors.accentBrass,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -289,23 +357,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   s.isVi
                       ? 'Mở khóa toàn bộ công thức khách sạn 5 sao, xem món cộng đồng và chia sẻ mẹo bếp của riêng bạn.'
                       : 'Unlock every hotel formula, browse community dishes, and publish your own recipes & tips.',
-                  style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+                  style: AppTypography.uiBody(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => showDevRoleSwitcherSheet(context),
-                    child: Text(s.isVi ? 'Đăng ký Thành viên · \$10/tháng' : 'Join Membership · \$10/mo'),
-                  ),
+                PremiumCtaButton(
+                  label: s.isVi
+                      ? 'Mở Khóa Kho Công Thức →'
+                      : 'Unlock Chef\'s Secret Vault →',
+                  badgeText: 'SAVE \$20',
+                  subText: s.isVi
+                      ? 'Công thức khách sạn 5 sao · Từ \$8.33/tháng · Hủy bất kỳ lúc nào'
+                      : '5-star hotel formulas · From \$8.33/mo · Cancel anytime',
+                  onPressed: () => context.push('/membership/checkout'),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () => showDevRoleSwitcherSheet(context),
-                    child: Text(s.isVi ? 'Đăng nhập tài khoản có sẵn' : 'Sign In to Existing Account'),
+                    child: Text(
+                      s.isVi
+                          ? 'Đăng nhập tài khoản có sẵn'
+                          : 'Sign In to Existing Account',
+                    ),
                   ),
                 ),
               ],
@@ -325,7 +403,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                s.isVi ? 'SO SÁNH KHÁCH & THÀNH VIÊN' : 'GUEST VS REGISTERED MEMBER',
+                s.isVi
+                    ? 'SO SÁNH KHÁCH & THÀNH VIÊN'
+                    : 'GUEST VS REGISTERED MEMBER',
                 style: AppTypography.kicker(color: AppColors.brandTerracotta),
               ),
               const SizedBox(height: 10),
@@ -333,14 +413,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Expanded(
                     flex: 5,
-                    child: Text(s.isVi ? 'TÍNH NĂNG' : 'FEATURE', style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10)),
+                    child: Text(
+                      s.isVi ? 'TÍNH NĂNG' : 'FEATURE',
+                      style: AppTypography.mono(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                      ),
+                    ),
                   ),
                   Expanded(
                     flex: 2,
                     child: Text(
                       s.isVi ? 'KHÁCH' : 'GUEST',
                       textAlign: TextAlign.center,
-                      style: AppTypography.mono(color: AppColors.textMuted, fontSize: 10),
+                      style: AppTypography.mono(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -348,7 +437,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(
                       s.isVi ? 'THÀNH VIÊN' : 'MEMBER',
                       textAlign: TextAlign.center,
-                      style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 10),
+                      style: AppTypography.mono(
+                        color: AppColors.brandTerracotta,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -366,7 +458,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           Expanded(
                             flex: 5,
-                            child: Text(row.$1, style: AppTypography.uiBody(fontSize: 12.5)),
+                            child: Text(
+                              row.$1,
+                              style: AppTypography.uiBody(fontSize: 12.5),
+                            ),
                           ),
                           Expanded(
                             flex: 2,
@@ -374,7 +469,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               row.$2,
                               textAlign: TextAlign.center,
                               style: AppTypography.uiLabel(
-                                color: row.$2 == '—' ? AppColors.textMuted : AppColors.textPrimary,
+                                color: row.$2 == '—'
+                                    ? AppColors.textMuted
+                                    : AppColors.textPrimary,
                               ),
                             ),
                           ),
@@ -383,13 +480,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Text(
                               row.$3,
                               textAlign: TextAlign.center,
-                              style: AppTypography.uiLabel(color: AppColors.textPrimary),
+                              style: AppTypography.uiLabel(
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    if (!isLast) Divider(height: 1, color: AppColors.borderGoldSoft.withValues(alpha: 0.7)),
+                    if (!isLast)
+                      Divider(
+                        height: 1,
+                        color: AppColors.borderGoldSoft.withValues(alpha: 0.7),
+                      ),
                   ],
                 );
               }),
@@ -403,14 +506,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               EditorialActionTile(
                 icon: Icons.emoji_events_outlined,
                 title: s.isVi ? 'Thông Báo Cuộc Thi' : 'Contest Announcements',
-                subtitle: s.isVi ? 'Xem quán quân chính thức & lưu trữ' : 'View official winners & archive',
+                subtitle: s.isVi
+                    ? 'Xem quán quân chính thức & lưu trữ'
+                    : 'View official winners & archive',
                 onTap: () => context.go('/announcements'),
               ),
               const Divider(height: 1),
               EditorialActionTile(
                 icon: Icons.switch_account_outlined,
                 title: s.roleSwitcher,
-                subtitle: s.isVi ? 'Chuyển nhanh tài khoản Thành viên hoặc Admin' : 'Switch to Member or Admin demo account',
+                subtitle: s.isVi
+                    ? 'Chuyển nhanh tài khoản Thành viên hoặc Admin'
+                    : 'Switch to Member or Admin demo account',
                 onTap: () => showDevRoleSwitcherSheet(context),
               ),
             ],
@@ -420,7 +527,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildIdentityCard(UserProfileModel profile, bool isAdmin, DateFormat dateFmt, bool isVi) {
+  Widget _buildIdentityCard(
+    UserProfileModel profile,
+    bool isAdmin,
+    DateFormat dateFmt,
+    bool isVi,
+  ) {
     final sub = profile.currentSubscription;
     final hasAvatar = (_avatarUrl ?? profile.avatarUrl)?.isNotEmpty ?? false;
 
@@ -432,7 +544,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (isAdmin) {
       ribbonBadge = 'CHEF JAMES · ADMIN';
-      ribbonSub = isVi ? 'Toàn quyền quản trị & chấm giải' : 'Full Studio & Contest Admin Access';
+      ribbonSub = isVi
+          ? 'Toàn quyền quản trị & chấm giải'
+          : 'Full Studio & Contest Admin Access';
       ribbonBg = AppColors.brandTerracottaTint;
       ribbonBorder = AppColors.brandTerracotta.withValues(alpha: 0.35);
       pillColor = AppColors.brandTerracotta;
@@ -441,15 +555,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ribbonBadge = sub.isExpired
           ? 'EXPIRED'
           : isYearly
-              ? 'YEARLY · \$${sub.priceUsd.toStringAsFixed(0)}/YR'
-              : 'MONTHLY · \$${sub.priceUsd.toStringAsFixed(0)}/MO';
-      ribbonSub = '${isVi ? 'Hiệu lực đến' : 'Valid until'} ${dateFmt.format(sub.endDate.toLocal())}';
-      ribbonBg = sub.isExpired ? AppColors.statusWarningTint : AppColors.bgGoldCard;
-      ribbonBorder = sub.isExpired ? AppColors.statusWarning : AppColors.borderGoldSoft;
-      pillColor = sub.isExpired ? AppColors.statusWarning : AppColors.brandTerracotta;
+          ? 'YEARLY · \$${sub.priceUsd.toStringAsFixed(0)}/YR'
+          : 'MONTHLY · \$${sub.priceUsd.toStringAsFixed(0)}/MO';
+      ribbonSub =
+          '${isVi ? 'Hiệu lực đến' : 'Valid until'} ${dateFmt.format(sub.endDate.toLocal())}';
+      ribbonBg = sub.isExpired
+          ? AppColors.statusWarningTint
+          : AppColors.bgGoldCard;
+      ribbonBorder = sub.isExpired
+          ? AppColors.statusWarning
+          : AppColors.borderGoldSoft;
+      pillColor = sub.isExpired
+          ? AppColors.statusWarning
+          : AppColors.brandTerracotta;
     } else {
       ribbonBadge = profile.role.toUpperCase();
-      ribbonSub = '${profile.myTipsCount} ${isVi ? 'mẹo' : 'tips'} · ${profile.myRecipesCount} ${isVi ? 'công thức' : 'recipes'}';
+      ribbonSub =
+          '${profile.myTipsCount} ${isVi ? 'mẹo' : 'tips'} · ${profile.myRecipesCount} ${isVi ? 'công thức' : 'recipes'}';
       ribbonBg = AppColors.bgGoldCard;
       ribbonBorder = AppColors.borderGoldSoft;
       pillColor = AppColors.accentSage;
@@ -470,15 +592,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.iconChipBg,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.brandTerracotta, width: 1.8),
+                        border: Border.all(
+                          color: AppColors.brandTerracotta,
+                          width: 1.8,
+                        ),
                       ),
                       clipBehavior: Clip.antiAlias,
                       alignment: Alignment.center,
                       child: hasAvatar
-                          ? EditorialImage(imageUrl: _avatarUrl ?? profile.avatarUrl, width: 60, height: 60)
+                          ? EditorialImage(
+                              imageUrl: _avatarUrl ?? profile.avatarUrl,
+                              width: 60,
+                              height: 60,
+                            )
                           : Text(
                               _initials(profile.fullName),
-                              style: AppTypography.serifLg(color: AppColors.brandTerracotta),
+                              style: AppTypography.serifLg(
+                                color: AppColors.brandTerracotta,
+                              ),
                             ),
                     ),
                     Positioned(
@@ -494,7 +625,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             border: Border.all(color: Colors.white, width: 1.5),
                           ),
                           child: Icon(
-                            _uploadingAvatar ? Icons.hourglass_top_rounded : Icons.camera_alt_outlined,
+                            _uploadingAvatar
+                                ? Icons.hourglass_top_rounded
+                                : Icons.camera_alt_outlined,
                             size: 12,
                             color: Colors.white,
                           ),
@@ -508,11 +641,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(profile.fullName, style: AppTypography.serifLg().copyWith(fontSize: 20)),
+                      Text(
+                        profile.fullName,
+                        style: AppTypography.serifLg().copyWith(fontSize: 20),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        [profile.email, if (profile.city != null && profile.city!.isNotEmpty) profile.city!].join(' · '),
-                        style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12),
+                        [
+                          profile.email,
+                          if (profile.city != null && profile.city!.isNotEmpty)
+                            profile.city!,
+                        ].join(' · '),
+                        style: AppTypography.uiBody(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -533,12 +676,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: pillColor,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(ribbonBadge, style: AppTypography.mono(color: Colors.white, fontSize: 9.5)),
+                    child: Text(
+                      ribbonBadge,
+                      style: AppTypography.mono(
+                        color: Colors.white,
+                        fontSize: 9.5,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -547,7 +699,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       textAlign: TextAlign.right,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                      style: AppTypography.uiBody(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
@@ -590,19 +745,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 decoration: const InputDecoration(hintText: 'Minh Anh Tran'),
                 validator: (v) {
                   final val = (v ?? '').trim();
-                  if (val.isEmpty) return isVi ? 'Họ và tên không được để trống.' : 'Full name is required.';
-                  if (val.length < 2) return isVi ? 'Tối thiểu 2 ký tự.' : 'Must be at least 2 characters.';
-                  if (val.length > 150) return isVi ? 'Tối đa 150 ký tự.' : 'Maximum 150 characters.';
+                  if (val.isEmpty)
+                    return isVi
+                        ? 'Họ và tên không được để trống.'
+                        : 'Full name is required.';
+                  if (val.length < 2)
+                    return isVi
+                        ? 'Tối thiểu 2 ký tự.'
+                        : 'Must be at least 2 characters.';
+                  if (val.length > 150)
+                    return isVi
+                        ? 'Tối đa 150 ký tự.'
+                        : 'Maximum 150 characters.';
                   return null;
                 },
               ),
               const SizedBox(height: 12),
-              EditorialFieldLabel(isVi ? 'Email (Chỉ đọc)' : 'Email Address (Read-only)'),
+              EditorialFieldLabel(
+                isVi ? 'Email (Chỉ đọc)' : 'Email Address (Read-only)',
+              ),
               TextFormField(
                 controller: _emailCtrl,
                 readOnly: true,
                 enabled: false,
-                decoration: const InputDecoration(fillColor: AppColors.bgReadOnlyFill),
+                decoration: const InputDecoration(
+                  fillColor: AppColors.bgReadOnlyFill,
+                ),
               ),
               const SizedBox(height: 12),
               // Figma M12 2-column Phone & City row
@@ -617,12 +785,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         TextFormField(
                           controller: _phoneCtrl,
                           keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(hintText: '+84 908 112 233'),
+                          decoration: const InputDecoration(
+                            hintText: '+84 908 112 233',
+                          ),
                           validator: (v) {
                             final val = (v ?? '').trim();
                             if (val.isEmpty) return null;
-                            if (!RegExp(r'^[0-9+\-\s()]{7,20}$').hasMatch(val)) {
-                              return isVi ? 'SĐT không hợp lệ.' : 'Invalid phone.';
+                            if (!RegExp(r'^[0-9+\-\s()]{7,20}$')
+                                .hasMatch(val)) {
+                              return isVi
+                                  ? 'SĐT không hợp lệ.'
+                                  : 'Invalid phone.';
                             }
                             return null;
                           },
@@ -638,9 +811,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         EditorialFieldLabel(isVi ? 'Thành phố' : 'City'),
                         TextFormField(
                           controller: _cityCtrl,
-                          decoration: const InputDecoration(hintText: 'Ho Chi Minh City'),
-                          validator: (v) =>
-                              (v ?? '').trim().length > 100 ? (isVi ? 'Tối đa 100 ký tự.' : 'Max 100 chars.') : null,
+                          decoration: const InputDecoration(
+                            hintText: 'Ho Chi Minh City',
+                          ),
+                          validator: (v) => (v ?? '').trim().length > 100
+                              ? (isVi ? 'Tối đa 100 ký tự.' : 'Max 100 chars.')
+                              : null,
                         ),
                       ],
                     ),
@@ -654,15 +830,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 maxLines: 3,
                 maxLength: 500,
                 decoration: InputDecoration(
-                  hintText: isVi ? 'Chia sẻ phong cách nấu ăn của bạn...' : 'Weekend baker obsessed with hand-rolled pasta...',
+                  hintText: isVi
+                      ? 'Chia sẻ phong cách nấu ăn của bạn...'
+                      : 'Weekend baker obsessed with hand-rolled pasta...',
                 ),
               ),
               const SizedBox(height: 6),
-              EditorialFieldLabel(isVi ? 'Ngôn ngữ ưu tiên (EN / VI)' : 'Preferred Language (EN / VI)'),
+              EditorialFieldLabel(
+                isVi
+                    ? 'Ngôn ngữ ưu tiên (EN / VI)'
+                    : 'Preferred Language (EN / VI)',
+              ),
               EditorialSegmentedPill(
                 labels: const ['English (EN)', 'Tiếng Việt (VI)'],
                 selectedIndex: _preferredLang == 'vi' ? 1 : 0,
-                onChanged: (idx) => setState(() => _preferredLang = idx == 1 ? 'vi' : 'en'),
+                onChanged: (idx) =>
+                    setState(() => _preferredLang = idx == 1 ? 'vi' : 'en'),
               ),
               const SizedBox(height: 18),
               // Figma M12 Cancel + Save Changes pill row
@@ -674,8 +857,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onPressed: isSaving
                           ? null
                           : () {
-                              setState(() => _hydrateForm(profile, force: true));
-                              showSnack(context, isVi ? 'Đã hoàn tác thay đổi.' : 'Changes discarded.');
+                              setState(
+                                () => _hydrateForm(profile, force: true),
+                              );
+                              showSnack(
+                                context,
+                                isVi
+                                    ? 'Đã hoàn tác thay đổi.'
+                                    : 'Changes discarded.',
+                              );
                             },
                       child: Text(s.cancel),
                     ),
@@ -689,7 +879,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ? const SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
                           : Text(isVi ? 'Lưu thay đổi' : 'Save Changes'),
                     ),
@@ -715,11 +908,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tx.receiptCode, style: AppTypography.mono(color: AppColors.textPrimary)),
+                    Text(
+                      tx.receiptCode,
+                      style: AppTypography.mono(color: AppColors.textPrimary),
+                    ),
                     const SizedBox(height: 3),
                     Text(
                       '${tx.method}${tx.cardLast4 != null ? ' •••• ${tx.cardLast4}' : ''} · ${dateFmt.format(tx.createdAt.toLocal())}',
-                      style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                      style: AppTypography.uiBody(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -727,9 +926,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('\$${tx.amountUsd.toStringAsFixed(2)}', style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 13)),
+                  Text(
+                    '\$${tx.amountUsd.toStringAsFixed(2)}',
+                    style: AppTypography.mono(
+                      color: AppColors.brandTerracotta,
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  EditorialBadge(label: tx.status.toUpperCase(), tone: EditorialBadgeTone.free),
+                  EditorialBadge(
+                    label: tx.status.toUpperCase(),
+                    tone: EditorialBadgeTone.free,
+                  ),
                 ],
               ),
             ],

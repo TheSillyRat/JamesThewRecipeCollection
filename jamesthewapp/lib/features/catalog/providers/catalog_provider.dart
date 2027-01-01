@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../shared/models/paged_result.dart';
 import '../models/catalog_models.dart';
 import '../services/catalog_service.dart';
@@ -40,7 +42,8 @@ class CatalogProvider extends ChangeNotifier {
   String get accessFilter => _accessFilter;
   String get searchQuery => _searchQuery;
 
-  Future<PagedResult<RecipeCatalogItem>> _fetchPage(int page) => _service.getRecipesCatalog(
+  Future<PagedResult<RecipeCatalogItem>> _fetchPage(int page) =>
+      _service.getRecipesCatalog(
         page: page,
         pageSize: pageSize,
         categorySlug: _selectedCategorySlug,
@@ -67,7 +70,10 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final (cats, pageData) = await (_service.getCategories(), _fetchPage(1)).wait;
+      final (cats, pageData) = await (
+        _service.getCategories(),
+        _fetchPage(1),
+      ).wait;
       _categories = cats;
       _applyPage(pageData);
     } catch (e) {
@@ -128,7 +134,8 @@ class CatalogProvider extends ChangeNotifier {
     }
   }
 
-  Future<RecipeDetailPreview> fetchDetail(String idOrSlug) => _service.getRecipeDetail(idOrSlug);
+  Future<RecipeDetailPreview> fetchDetail(String idOrSlug) =>
+      _service.getRecipeDetail(idOrSlug);
 
   @override
   void dispose() {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -48,10 +49,16 @@ class _TipFormScreenState extends State<TipFormScreen> {
 
     final en = tip.translationFor('en');
     final vi = tip.translationFor('vi');
-    _titleEnCtrl.text = en?.title ?? (tip.resolvedLanguage == 'en' ? tip.title : '');
-    _contentEnCtrl.text = en?.content ?? (tip.resolvedLanguage == 'en' ? (tip.content ?? '') : '');
-    _titleViCtrl.text = vi?.title ?? (tip.resolvedLanguage == 'vi' ? tip.title : '');
-    _contentViCtrl.text = vi?.content ?? (tip.resolvedLanguage == 'vi' ? (tip.content ?? '') : '');
+    _titleEnCtrl.text =
+        en?.title ?? (tip.resolvedLanguage == 'en' ? tip.title : '');
+    _contentEnCtrl.text =
+        en?.content ??
+        (tip.resolvedLanguage == 'en' ? (tip.content ?? '') : '');
+    _titleViCtrl.text =
+        vi?.title ?? (tip.resolvedLanguage == 'vi' ? tip.title : '');
+    _contentViCtrl.text =
+        vi?.content ??
+        (tip.resolvedLanguage == 'vi' ? (tip.content ?? '') : '');
     _imageUrl = tip.imageUrl;
     _isFree = tip.isFree;
   }
@@ -67,11 +74,18 @@ class _TipFormScreenState extends State<TipFormScreen> {
 
   Future<void> _pickAndUploadImage(ImageSource source) async {
     try {
-      final picked = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 85);
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
       if (picked == null) return;
 
       setState(() => _isUploading = true);
-      final url = await sl<MediaUploadService>().uploadImage(picked, folder: 'tips');
+      final url = await sl<MediaUploadService>().uploadImage(
+        picked,
+        folder: 'tips',
+      );
       if (!mounted) return;
       setState(() => _imageUrl = url);
       showSnack(context, 'Image uploaded successfully.');
@@ -101,11 +115,21 @@ class _TipFormScreenState extends State<TipFormScreen> {
       return;
     }
     if (hasTitleEn != hasContentEn) {
-      showSnack(context, s.isVi ? 'Bản Tiếng Anh cần đủ cả Tiêu đề và Nội dung.' : 'English tab requires both Title and Content.');
+      showSnack(
+        context,
+        s.isVi
+            ? 'Bản Tiếng Anh cần đủ cả Tiêu đề và Nội dung.'
+            : 'English tab requires both Title and Content.',
+      );
       return;
     }
     if (hasTitleVi != hasContentVi) {
-      showSnack(context, s.isVi ? 'Bản Tiếng Việt cần đủ cả Tiêu đề và Nội dung.' : 'Vietnamese tab requires both Title and Content.');
+      showSnack(
+        context,
+        s.isVi
+            ? 'Bản Tiếng Việt cần đủ cả Tiêu đề và Nội dung.'
+            : 'Vietnamese tab requires both Title and Content.',
+      );
       return;
     }
 
@@ -187,7 +211,11 @@ class _TipFormScreenState extends State<TipFormScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(13),
                         child: _imageUrl != null
-                            ? EditorialImage(imageUrl: _imageUrl, width: double.infinity, height: 168)
+                            ? EditorialImage(
+                                imageUrl: _imageUrl,
+                                width: double.infinity,
+                                height: 168,
+                              )
                             : Container(
                                 width: double.infinity,
                                 height: 150,
@@ -196,11 +224,20 @@ class _TipFormScreenState extends State<TipFormScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.add_photo_alternate_outlined, size: 30, color: AppColors.accentBrass),
+                                    const Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      size: 30,
+                                      color: AppColors.accentBrass,
+                                    ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      s.isVi ? 'Chưa chọn ảnh minh họa' : 'No cover photo selected',
-                                      style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12.5),
+                                      s.isVi
+                                          ? 'Chưa chọn ảnh minh họa'
+                                          : 'No cover photo selected',
+                                      style: AppTypography.uiBody(
+                                        color: AppColors.textMuted,
+                                        fontSize: 12.5,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -219,10 +256,15 @@ class _TipFormScreenState extends State<TipFormScreen> {
                                   borderRadius: BorderRadius.circular(999),
                                   onTap: () => setState(() => _imageUrl = null),
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
                                     child: Text(
                                       s.isVi ? 'Gỡ' : 'Clear',
-                                      style: AppTypography.uiLabel(color: AppColors.statusDanger),
+                                      style: AppTypography.uiLabel(
+                                        color: AppColors.statusDanger,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -234,19 +276,34 @@ class _TipFormScreenState extends State<TipFormScreen> {
                               borderRadius: BorderRadius.circular(999),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(999),
-                                onTap: _isUploading ? null : () => _pickAndUploadImage(ImageSource.gallery),
+                                onTap: _isUploading
+                                    ? null
+                                    : () => _pickAndUploadImage(
+                                        ImageSource.gallery,
+                                      ),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.camera_alt_outlined, size: 14, color: AppColors.textPrimary),
+                                      const Icon(
+                                        Icons.camera_alt_outlined,
+                                        size: 14,
+                                        color: AppColors.textPrimary,
+                                      ),
                                       const SizedBox(width: 5),
                                       Text(
                                         _isUploading
-                                            ? (s.isVi ? 'Đang tải...' : 'Uploading...')
+                                            ? (s.isVi
+                                                  ? 'Đang tải...'
+                                                  : 'Uploading...')
                                             : (s.isVi ? 'Đổi ảnh' : 'Change'),
-                                        style: AppTypography.uiLabel(color: AppColors.textPrimary),
+                                        style: AppTypography.uiLabel(
+                                          color: AppColors.textPrimary,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -262,11 +319,20 @@ class _TipFormScreenState extends State<TipFormScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.image_outlined, size: 13, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.image_outlined,
+                        size: 13,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 5),
                       Text(
-                        s.isVi ? 'Tải ảnh mẹo bếp (JPG, PNG) hoặc chọn ảnh mẫu' : 'Upload cover photo (JPG, PNG) or quick-pick',
-                        style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 11.5),
+                        s.isVi
+                            ? 'Tải ảnh mẹo bếp (JPG, PNG) hoặc chọn ảnh mẫu'
+                            : 'Upload cover photo (JPG, PNG) or quick-pick',
+                        style: AppTypography.uiBody(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                        ),
                       ),
                     ],
                   ),
@@ -287,7 +353,9 @@ class _TipFormScreenState extends State<TipFormScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
+                                color: selected
+                                    ? AppColors.brandTerracotta
+                                    : AppColors.borderHairline,
                                 width: selected ? 2 : 1,
                               ),
                             ),
@@ -314,7 +382,9 @@ class _TipFormScreenState extends State<TipFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _langTab == 0 ? 'Basic Info (English)' : 'Nội Dung Mẹo Bếp (Tiếng Việt)',
+                      _langTab == 0
+                          ? 'Basic Info (English)'
+                          : 'Nội Dung Mẹo Bếp (Tiếng Việt)',
                       style: AppTypography.serifLg(),
                     ),
                     const SizedBox(height: 14),
@@ -336,20 +406,26 @@ class _TipFormScreenState extends State<TipFormScreen> {
                         ),
                       ),
                     ] else ...[
-                      const EditorialFieldLabel('Tiêu đề Mẹo bếp (Tiếng Việt) *'),
+                      const EditorialFieldLabel(
+                        'Tiêu đề Mẹo bếp (Tiếng Việt) *',
+                      ),
                       TextFormField(
                         controller: _titleViCtrl,
                         decoration: const InputDecoration(
-                          hintText: 'VD: Mẹo giữ thớt gỗ không trượt khi thái nhanh',
+                          hintText:
+                              'VD: Mẹo giữ thớt gỗ không trượt khi thái nhanh',
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const EditorialFieldLabel('Nội dung chi tiết (Tiếng Việt) *'),
+                      const EditorialFieldLabel(
+                        'Nội dung chi tiết (Tiếng Việt) *',
+                      ),
                       TextFormField(
                         controller: _contentViCtrl,
                         maxLines: 6,
                         decoration: const InputDecoration(
-                          hintText: 'Chia sẻ bí quyết thực tế từ gian bếp của bạn...',
+                          hintText:
+                              'Chia sẻ bí quyết thực tế từ gian bếp của bạn...',
                         ),
                       ),
                     ],
@@ -362,12 +438,20 @@ class _TipFormScreenState extends State<TipFormScreen> {
               Card(
                 child: SwitchListTile(
                   activeThumbColor: AppColors.accentSage,
-                  title: Text(_isFree ? 'FREE TIP (Public)' : 'MEMBERS ONLY (Paywall Protected)', style: AppTypography.uiLabel()),
+                  title: Text(
+                    _isFree
+                        ? 'FREE TIP (Public)'
+                        : 'MEMBERS ONLY (Paywall Protected)',
+                    style: AppTypography.uiLabel(),
+                  ),
                   subtitle: Text(
                     s.isVi
                         ? 'Quyền Admin: quyết định mẹo này mở miễn phí hay chỉ dành cho thành viên.'
                         : 'Admin privilege: control whether this tip is public or Members-Only.',
-                    style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12),
+                    style: AppTypography.uiBody(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                   value: _isFree,
                   onChanged: (v) => setState(() => _isFree = v),
@@ -383,7 +467,10 @@ class _TipFormScreenState extends State<TipFormScreen> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : Text(_isEdit ? '${s.save} →' : '${s.newTip} →'),
               ),

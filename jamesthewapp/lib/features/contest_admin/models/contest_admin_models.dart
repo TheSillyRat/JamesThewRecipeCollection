@@ -45,12 +45,17 @@ class ContestAdminModel {
     required this.translations,
   });
 
-  factory ContestAdminModel.fromJson(Map<String, dynamic> json) => ContestAdminModel(
+  factory ContestAdminModel.fromJson(Map<String, dynamic> json) =>
+      ContestAdminModel(
         id: (json['id'] as num).toInt(),
         entryType: json['entryType'] as String? ?? 'Recipe',
         status: json['status'] as String? ?? 'Upcoming',
-        submissionStartAt: DateTime.tryParse(json['submissionStartAt'] as String? ?? '') ?? DateTime.now(),
-        submissionEndAt: DateTime.tryParse(json['submissionEndAt'] as String? ?? '') ?? DateTime.now(),
+        submissionStartAt:
+            DateTime.tryParse(json['submissionStartAt'] as String? ?? '') ??
+            DateTime.now(),
+        submissionEndAt:
+            DateTime.tryParse(json['submissionEndAt'] as String? ?? '') ??
+            DateTime.now(),
         isDeadlinePassed: json['isDeadlinePassed'] as bool? ?? false,
         createdBy: (json['createdBy'] as num?)?.toInt() ?? 0,
         creatorName: json['creatorName'] as String? ?? 'Chef James Thew',
@@ -64,17 +69,28 @@ class ContestAdminModel {
         winnerEntryId: (json['winnerEntryId'] as num?)?.toInt(),
         winnerName: json['winnerName'] as String?,
         winnerDishTitle: json['winnerDishTitle'] as String?,
-        allowedNextStatuses: (json['allowedNextStatuses'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+        allowedNextStatuses:
+            (json['allowedNextStatuses'] as List<dynamic>? ?? [])
+                .map((e) => e.toString())
+                .toList(),
         translations: (json['translations'] as List<dynamic>? ?? [])
-            .map((e) => ContestTranslationItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map(
+              (e) => ContestTranslationItem.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
             .toList(),
       );
 
-  ContestTranslationItem? translationFor(String langCode) =>
-      translations.where((t) => t.langCode.toLowerCase() == langCode.toLowerCase()).firstOrNull;
+  ContestTranslationItem? translationFor(String langCode) => translations
+      .where((t) => t.langCode.toLowerCase() == langCode.toLowerCase())
+      .firstOrNull;
 
   bool get isAnnounced => status.toLowerCase() == 'announced';
-  bool get canReviewEntries => status.toLowerCase() == 'open' || status.toLowerCase() == 'reviewing' || isAnnounced;
+  bool get canReviewEntries =>
+      status.toLowerCase() == 'open' ||
+      status.toLowerCase() == 'reviewing' ||
+      isAnnounced;
 }
 
 class ContestTranslationItem {
@@ -90,7 +106,8 @@ class ContestTranslationItem {
     this.prizeInfo,
   });
 
-  factory ContestTranslationItem.fromJson(Map<String, dynamic> json) => ContestTranslationItem(
+  factory ContestTranslationItem.fromJson(Map<String, dynamic> json) =>
+      ContestTranslationItem(
         langCode: json['langCode'] as String? ?? 'en',
         title: json['title'] as String? ?? '',
         description: json['description'] as String? ?? '',
@@ -124,17 +141,17 @@ class UpsertContestPayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'entryType': entryType,
-        'status': status,
-        'submissionStartAt': submissionStartAtUtc.toUtc().toIso8601String(),
-        'submissionEndAt': submissionEndAtUtc.toUtc().toIso8601String(),
-        'titleEn': titleEn,
-        'descriptionEn': descriptionEn,
-        'prizeInfoEn': prizeInfoEn,
-        'titleVi': titleVi,
-        'descriptionVi': descriptionVi,
-        'prizeInfoVi': prizeInfoVi,
-      };
+    'entryType': entryType,
+    'status': status,
+    'submissionStartAt': submissionStartAtUtc.toUtc().toIso8601String(),
+    'submissionEndAt': submissionEndAtUtc.toUtc().toIso8601String(),
+    'titleEn': titleEn,
+    'descriptionEn': descriptionEn,
+    'prizeInfoEn': prizeInfoEn,
+    'titleVi': titleVi,
+    'descriptionVi': descriptionVi,
+    'prizeInfoVi': prizeInfoVi,
+  };
 }
 
 class ContestEntryReviewModel {
@@ -182,7 +199,8 @@ class ContestEntryReviewModel {
     required this.submittedAt,
   });
 
-  factory ContestEntryReviewModel.fromJson(Map<String, dynamic> json) => ContestEntryReviewModel(
+  factory ContestEntryReviewModel.fromJson(Map<String, dynamic> json) =>
+      ContestEntryReviewModel(
         id: (json['id'] as num).toInt(),
         contestId: (json['contestId'] as num).toInt(),
         userId: (json['userId'] as num?)?.toInt(),
@@ -202,7 +220,9 @@ class ContestEntryReviewModel {
         totalScore: (json['totalScore'] as num?)?.toInt(),
         chefJudgeNotes: json['chefJudgeNotes'] as String?,
         isWinner: json['isWinner'] as bool? ?? false,
-        submittedAt: DateTime.tryParse(json['submittedAt'] as String? ?? '') ?? DateTime.now(),
+        submittedAt:
+            DateTime.tryParse(json['submittedAt'] as String? ?? '') ??
+            DateTime.now(),
       );
 
   List<String> get parsedIngredients => _parseStringList(ingredientsJson);
@@ -234,11 +254,11 @@ class JudgeEntryPayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'tasteScore': tasteScore,
-        'creativityScore': creativityScore,
-        'presentationScore': presentationScore,
-        'chefJudgeNotes': chefJudgeNotes,
-      };
+    'tasteScore': tasteScore,
+    'creativityScore': creativityScore,
+    'presentationScore': presentationScore,
+    'chefJudgeNotes': chefJudgeNotes,
+  };
 }
 
 class AnnounceWinnerPayload {
@@ -257,10 +277,10 @@ class AnnounceWinnerPayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'winnerEntryId': winnerEntryId,
-        'headlineEn': headlineEn,
-        'chefNotesEn': chefNotesEn,
-        'headlineVi': headlineVi,
-        'chefNotesVi': chefNotesVi,
-      };
+    'winnerEntryId': winnerEntryId,
+    'headlineEn': headlineEn,
+    'chefNotesEn': chefNotesEn,
+    'headlineVi': headlineVi,
+    'chefNotesVi': chefNotesVi,
+  };
 }

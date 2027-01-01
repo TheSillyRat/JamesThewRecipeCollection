@@ -463,6 +463,15 @@ namespace JamesThewAPI.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PayPalCaptureId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayPalOrderId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateTime?>("QrExpiresAt")
                         .HasColumnType("datetime2");
 
@@ -482,6 +491,10 @@ namespace JamesThewAPI.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PayPalOrderId")
+                        .IsUnique()
+                        .HasFilter("[PayPalOrderId] IS NOT NULL");
 
                     b.HasIndex("ReceiptCode")
                         .IsUnique();

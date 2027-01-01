@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../../features/announcements/models/announcement_model.dart';
 
 class AnnouncementSyncBus {

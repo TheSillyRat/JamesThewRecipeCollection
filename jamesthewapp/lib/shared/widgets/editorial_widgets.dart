@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/network/api_config.dart';
+
+import '../../services/network/api_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../providers/auth_provider.dart';
@@ -51,41 +52,73 @@ class EditorialBadge extends StatelessWidget {
     this.icon,
   });
 
-  factory EditorialBadge.contestStatus(String status) => switch (status.toLowerCase()) {
-        'open' => const EditorialBadge(label: 'OPEN', tone: EditorialBadgeTone.free),
-        'reviewing' => const EditorialBadge(label: 'REVIEWING', tone: EditorialBadgeTone.terracotta),
-        'announced' => const EditorialBadge(label: 'ANNOUNCED', tone: EditorialBadgeTone.paid),
-        'cancelled' => const EditorialBadge(label: 'CANCELLED', tone: EditorialBadgeTone.danger),
-        _ => const EditorialBadge(label: 'UPCOMING', tone: EditorialBadgeTone.neutral),
+  factory EditorialBadge.contestStatus(String status) =>
+      switch (status.toLowerCase()) {
+        'open' => const EditorialBadge(
+          label: 'OPEN',
+          tone: EditorialBadgeTone.free,
+        ),
+        'reviewing' => const EditorialBadge(
+          label: 'REVIEWING',
+          tone: EditorialBadgeTone.terracotta,
+        ),
+        'announced' => const EditorialBadge(
+          label: 'ANNOUNCED',
+          tone: EditorialBadgeTone.paid,
+        ),
+        'cancelled' => const EditorialBadge(
+          label: 'CANCELLED',
+          tone: EditorialBadgeTone.danger,
+        ),
+        _ => const EditorialBadge(
+          label: 'UPCOMING',
+          tone: EditorialBadgeTone.neutral,
+        ),
       };
 
   @override
   Widget build(BuildContext context) {
     final (bg, fg, border) = switch (tone) {
-      EditorialBadgeTone.free => (AppColors.accentSageTint, AppColors.accentSage, Colors.transparent),
+      EditorialBadgeTone.free => (
+        AppColors.accentSageTint,
+        AppColors.accentSage,
+        Colors.transparent,
+      ),
       EditorialBadgeTone.paid => (
-          AppColors.accentBrassTint,
-          AppColors.accentBrass,
-          AppColors.accentBrass.withValues(alpha: 0.35),
-        ),
+        AppColors.accentBrassTint,
+        AppColors.accentBrass,
+        AppColors.accentBrass.withValues(alpha: 0.35),
+      ),
       EditorialBadgeTone.terracotta => (
-          AppColors.brandTerracottaTint,
-          AppColors.brandTerracotta,
-          AppColors.brandTerracotta.withValues(alpha: 0.25),
-        ),
+        AppColors.brandTerracottaTint,
+        AppColors.brandTerracotta,
+        AppColors.brandTerracotta.withValues(alpha: 0.25),
+      ),
       EditorialBadgeTone.terracottaSolid => (
-          AppColors.brandTerracotta,
-          Colors.white,
-          Colors.transparent,
-        ),
+        AppColors.brandTerracotta,
+        Colors.white,
+        Colors.transparent,
+      ),
       EditorialBadgeTone.overlayLight => (
-          Colors.white.withValues(alpha: 0.94),
-          AppColors.textPrimary,
-          AppColors.borderHairline,
-        ),
-      EditorialBadgeTone.danger => (AppColors.statusDangerTint, AppColors.statusDanger, Colors.transparent),
-      EditorialBadgeTone.warning => (AppColors.statusWarningTint, AppColors.statusWarning, Colors.transparent),
-      EditorialBadgeTone.neutral => (AppColors.bgParchment, AppColors.textSecondary, AppColors.borderHairline),
+        Colors.white.withValues(alpha: 0.94),
+        AppColors.textPrimary,
+        AppColors.borderHairline,
+      ),
+      EditorialBadgeTone.danger => (
+        AppColors.statusDangerTint,
+        AppColors.statusDanger,
+        Colors.transparent,
+      ),
+      EditorialBadgeTone.warning => (
+        AppColors.statusWarningTint,
+        AppColors.statusWarning,
+        Colors.transparent,
+      ),
+      EditorialBadgeTone.neutral => (
+        AppColors.bgParchment,
+        AppColors.textSecondary,
+        AppColors.borderHairline,
+      ),
     };
 
     return Container(
@@ -143,11 +176,22 @@ class EditorialSearchBar extends StatelessWidget {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          prefixIcon: const Icon(Icons.search_rounded, size: 19, color: AppColors.textMuted),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            size: 19,
+            color: AppColors.textMuted,
+          ),
           suffixIcon: controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -155,11 +199,15 @@ class EditorialSearchBar extends StatelessWidget {
                   },
                 )
               : onFilterTap != null
-                  ? IconButton(
-                      icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.textSecondary),
-                      onPressed: onFilterTap,
-                    )
-                  : null,
+              ? IconButton(
+                  icon: const Icon(
+                    Icons.tune_rounded,
+                    size: 18,
+                    color: AppColors.textSecondary,
+                  ),
+                  onPressed: onFilterTap,
+                )
+              : null,
         ),
       ),
     );
@@ -199,7 +247,9 @@ class EditorialSegmentedPill extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.brandTerracotta : Colors.transparent,
+                  color: selected
+                      ? AppColors.brandTerracotta
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -264,7 +314,9 @@ class EditorialActionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.iconChipBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.borderGoldSoft.withValues(alpha: 0.65)),
+                border: Border.all(
+                  color: AppColors.borderGoldSoft.withValues(alpha: 0.65),
+                ),
               ),
               child: Icon(icon, size: 18, color: AppColors.accentBrass),
             ),
@@ -273,11 +325,20 @@ class EditorialActionTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTypography.uiBody(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                  Text(
+                    title,
+                    style: AppTypography.uiBody(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                    ),
+                  ),
                   const SizedBox(height: 1),
                   Text(
                     subtitle,
-                    style: AppTypography.uiBody(color: AppColors.textMuted, fontSize: 12),
+                    style: AppTypography.uiBody(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -286,10 +347,20 @@ class EditorialActionTile extends StatelessWidget {
             ),
             if (trailingCount != null) ...[
               const SizedBox(width: 8),
-              Text(trailingCount!, style: AppTypography.mono(color: AppColors.brandTerracotta, fontSize: 11.5)),
+              Text(
+                trailingCount!,
+                style: AppTypography.mono(
+                  color: AppColors.brandTerracotta,
+                  fontSize: 11.5,
+                ),
+              ),
             ],
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, size: 19, color: AppColors.textMuted),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 19,
+              color: AppColors.textMuted,
+            ),
           ],
         ),
       ),
@@ -326,18 +397,32 @@ Future<bool?> showEditorialDeleteDialog({
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.borderRoseSoft),
               ),
-              child: const Icon(Icons.delete_outline_rounded, color: AppColors.statusDanger, size: 24),
+              child: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.statusDanger,
+                size: 24,
+              ),
             ),
             const SizedBox(height: 14),
-            Text(title, style: AppTypography.serifLg(), textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppTypography.serifLg(),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text.rich(
               TextSpan(
-                style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13),
+                style: AppTypography.uiBody(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
                 children: [
                   TextSpan(
                     text: '"$itemName"\n\n',
-                    style: AppTypography.uiBody(fontWeight: FontWeight.w600, fontSize: 13.5),
+                    style: AppTypography.uiBody(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                    ),
                   ),
                   TextSpan(text: message),
                 ],
@@ -356,7 +441,9 @@ Future<bool?> showEditorialDeleteDialog({
                 const SizedBox(width: 10),
                 Expanded(
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.statusDanger),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.statusDanger,
+                    ),
                     onPressed: () => Navigator.pop(ctx, true),
                     child: Text(deleteLabel),
                   ),
@@ -388,8 +475,14 @@ class EditorialImage extends StatelessWidget {
 
   String _fallbackAsset(String? path) {
     final lower = (path ?? '').toLowerCase();
-    for (final name in ['cauliflower', 'risotto', 'carrot-tonic', 'duck-breast']) {
-      if (lower.contains(name.split('-').first)) return 'assets/images/recipe-$name.jpg';
+    for (final name in [
+      'cauliflower',
+      'risotto',
+      'carrot-tonic',
+      'duck-breast',
+    ]) {
+      if (lower.contains(name.split('-').first))
+        return 'assets/images/recipe-$name.jpg';
     }
     return 'assets/images/recipe-cavatelli.jpg';
   }
@@ -416,14 +509,20 @@ class EditorialImage extends StatelessWidget {
                 child: const SizedBox(
                   width: 20,
                   height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brandTerracotta),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.brandTerracotta,
+                  ),
                 ),
               );
             },
-            errorBuilder: (_, _, _) => Image.asset(fallback, width: width, height: height, fit: fit),
+            errorBuilder: (_, _, _) =>
+                Image.asset(fallback, width: width, height: height, fit: fit),
           );
 
-    return borderRadius != null ? ClipRRect(borderRadius: borderRadius!, child: img) : img;
+    return borderRadius != null
+        ? ClipRRect(borderRadius: borderRadius!, child: img)
+        : img;
   }
 }
 
@@ -468,14 +567,21 @@ class PaywallUnlockCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.accentBrass),
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 14,
+                color: AppColors.accentBrass,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   s.isVi
                       ? 'CÔNG THỨC THÀNH VIÊN · MỞ KHÓA THÀNH VIÊN'
                       : 'MEMBERS-ONLY FORMULA · UNLOCK WITH MEMBERSHIP',
-                  style: AppTypography.mono(color: AppColors.accentBrass, fontSize: 10),
+                  style: AppTypography.mono(
+                    color: AppColors.accentBrass,
+                    fontSize: 10,
+                  ),
                 ),
               ),
             ],
@@ -484,7 +590,13 @@ class PaywallUnlockCard extends StatelessWidget {
           Text(title, style: AppTypography.serifLg()),
           if (subtitle != null) ...[
             const SizedBox(height: 6),
-            Text(subtitle!, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13)),
+            Text(
+              subtitle!,
+              style: AppTypography.uiBody(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
           ],
           const SizedBox(height: 10),
           ...bullets.map(
@@ -493,8 +605,22 @@ class PaywallUnlockCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('•  ', style: AppTypography.uiBody(color: AppColors.accentBrass, fontWeight: FontWeight.w700)),
-                  Expanded(child: Text(b, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5))),
+                  Text(
+                    '•  ',
+                    style: AppTypography.uiBody(
+                      color: AppColors.accentBrass,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      b,
+                      style: AppTypography.uiBody(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -525,13 +651,21 @@ class PaywallUnlockCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentBrass, foregroundColor: Colors.white),
-              onPressed: onUpgradePressed ?? () => showDevRoleSwitcherSheet(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accentBrass,
+                foregroundColor: Colors.white,
+              ),
+              onPressed:
+                  onUpgradePressed ?? () => showDevRoleSwitcherSheet(context),
               icon: const Icon(Icons.workspace_premium_outlined, size: 17),
               label: Text(
                 auth.isGuest
-                    ? (s.isVi ? 'Mở khóa · \$10/tháng hoặc \$100/năm' : 'Unlock · \$10/mo or \$100/yr')
-                    : (s.isVi ? 'Gia hạn gói Thành viên (\$10 / \$100)' : 'Renew Membership (\$10 / \$100)'),
+                    ? (s.isVi
+                          ? 'Mở khóa · \$10/tháng hoặc \$100/năm'
+                          : 'Unlock · \$10/mo or \$100/yr')
+                    : (s.isVi
+                          ? 'Gia hạn gói Thành viên (\$10 / \$100)'
+                          : 'Renew Membership (\$10 / \$100)'),
               ),
             ),
           ),
@@ -547,7 +681,12 @@ class _PlanTile extends StatelessWidget {
   final String sub;
   final bool highlighted;
 
-  const _PlanTile({required this.kicker, required this.price, required this.sub, required this.highlighted});
+  const _PlanTile({
+    required this.kicker,
+    required this.price,
+    required this.sub,
+    required this.highlighted,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -566,11 +705,20 @@ class _PlanTile extends StatelessWidget {
         children: [
           Text(
             kicker,
-            style: AppTypography.mono(color: highlighted ? AppColors.accentBrass : AppColors.textMuted, fontSize: 10),
+            style: AppTypography.mono(
+              color: highlighted ? AppColors.accentBrass : AppColors.textMuted,
+              fontSize: 10,
+            ),
           ),
           const SizedBox(height: 3),
           Text(price, style: AppTypography.serifMd()),
-          Text(sub, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 11.5)),
+          Text(
+            sub,
+            style: AppTypography.uiBody(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+            ),
+          ),
         ],
       ),
     );
@@ -616,17 +764,21 @@ class EditorialEmptyState extends StatelessWidget {
               child: Icon(icon, size: 24, color: AppColors.accentBrass),
             ),
             const SizedBox(height: 14),
-            Text(title, style: AppTypography.serifMd(), textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppTypography.serifMd(),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 6),
             Text(
               message,
-              style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 13.5),
+              style: AppTypography.uiBody(
+                color: AppColors.textSecondary,
+                fontSize: 13.5,
+              ),
               textAlign: TextAlign.center,
             ),
-            if (action != null) ...[
-              const SizedBox(height: 16),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
       ),
@@ -645,7 +797,9 @@ Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
     context: context,
     backgroundColor: AppColors.bgCanvas,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
     builder: (ctx) => Consumer2<AuthProvider, LocaleProvider>(
       builder: (_, authState, localeState, _) {
         final s = localeState.s;
@@ -666,12 +820,17 @@ Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
                   s.isVi
                       ? 'Chuyển vai trò nhanh để kiểm thử Paywall (Guest/Hết hạn), Quyền sở hữu Mẹo (2 Thành viên), và Cổng Quản trị Cuộc thi (Admin).'
                       : 'Switch roles instantly to test Server Paywall (Guest/Expired), Tip Ownership (2 Members), and Contest Admin.',
-                  style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12.5),
+                  style: AppTypography.uiBody(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 _RoleTile(
                   title: s.guestLabel,
-                  subtitle: s.isVi ? 'Chưa đăng nhập · Chỉ xem món FREE' : 'Unauthenticated · FREE items only, Paywall active',
+                  subtitle: s.isVi
+                      ? 'Chưa đăng nhập · Chỉ xem món FREE'
+                      : 'Unauthenticated · FREE items only, Paywall active',
                   badge: 'GUEST',
                   tone: EditorialBadgeTone.neutral,
                   selected: authState.isGuest,
@@ -685,7 +844,9 @@ Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(color: AppColors.brandTerracotta),
+                      child: CircularProgressIndicator(
+                        color: AppColors.brandTerracotta,
+                      ),
                     ),
                   )
                 else
@@ -694,14 +855,18 @@ Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
                     final tone = isAdmin
                         ? EditorialBadgeTone.terracotta
                         : p.isActiveMember
-                            ? EditorialBadgeTone.free
-                            : EditorialBadgeTone.warning;
+                        ? EditorialBadgeTone.free
+                        : EditorialBadgeTone.warning;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _RoleTile(
                         title: p.fullName,
                         subtitle: '${p.email} · ${p.label}',
-                        badge: isAdmin ? 'ADMIN' : p.isActiveMember ? 'ACTIVE' : 'EXPIRED',
+                        badge: isAdmin
+                            ? 'ADMIN'
+                            : p.isActiveMember
+                            ? 'ACTIVE'
+                            : 'EXPIRED',
                         tone: tone,
                         selected: authState.currentUserId == p.id,
                         onTap: () async {
@@ -749,7 +914,9 @@ class _RoleTile extends StatelessWidget {
           color: selected ? AppColors.brandTerracottaTint : AppColors.bgSurface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.brandTerracotta : AppColors.borderHairline,
+            color: selected
+                ? AppColors.brandTerracotta
+                : AppColors.borderHairline,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -759,9 +926,18 @@ class _RoleTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTypography.uiBody(fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: AppTypography.uiBody(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: AppTypography.uiBody(color: AppColors.textSecondary, fontSize: 12)),
+                  Text(
+                    subtitle,
+                    style: AppTypography.uiBody(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             ),

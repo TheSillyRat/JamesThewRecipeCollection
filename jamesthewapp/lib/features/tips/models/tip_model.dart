@@ -42,31 +42,36 @@ class TipModel {
   });
 
   factory TipModel.fromJson(Map<String, dynamic> json) => TipModel(
-        id: (json['id'] as num).toInt(),
-        slug: json['slug'] as String? ?? '',
-        authorId: (json['authorId'] as num?)?.toInt() ?? 0,
-        authorName: json['authorName'] as String? ?? '',
-        authorRole: json['authorRole'] as String? ?? 'Member',
-        imageUrl: json['imageUrl'] as String?,
-        isFree: json['isFree'] as bool? ?? true,
-        isLocked: json['isLocked'] as bool? ?? false,
-        status: json['status'] as String? ?? 'Published',
-        title: json['title'] as String? ?? '',
-        summary: json['summary'] as String? ?? '',
-        content: json['content'] as String?,
-        readTimeMinutes: (json['readTimeMinutes'] as num?)?.toInt() ?? 1,
-        resolvedLanguage: json['resolvedLanguage'] as String? ?? 'en',
-        isFallback: json['isFallback'] as bool? ?? false,
-        canEdit: json['canEdit'] as bool? ?? false,
-        canDelete: json['canDelete'] as bool? ?? false,
-        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-        translations: (json['translations'] as List<dynamic>? ?? [])
-            .map((e) => TipTranslationItem.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-      );
+    id: (json['id'] as num).toInt(),
+    slug: json['slug'] as String? ?? '',
+    authorId: (json['authorId'] as num?)?.toInt() ?? 0,
+    authorName: json['authorName'] as String? ?? '',
+    authorRole: json['authorRole'] as String? ?? 'Member',
+    imageUrl: json['imageUrl'] as String?,
+    isFree: json['isFree'] as bool? ?? true,
+    isLocked: json['isLocked'] as bool? ?? false,
+    status: json['status'] as String? ?? 'Published',
+    title: json['title'] as String? ?? '',
+    summary: json['summary'] as String? ?? '',
+    content: json['content'] as String?,
+    readTimeMinutes: (json['readTimeMinutes'] as num?)?.toInt() ?? 1,
+    resolvedLanguage: json['resolvedLanguage'] as String? ?? 'en',
+    isFallback: json['isFallback'] as bool? ?? false,
+    canEdit: json['canEdit'] as bool? ?? false,
+    canDelete: json['canDelete'] as bool? ?? false,
+    createdAt:
+        DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+    translations: (json['translations'] as List<dynamic>? ?? [])
+        .map(
+          (e) =>
+              TipTranslationItem.fromJson(Map<String, dynamic>.from(e as Map)),
+        )
+        .toList(),
+  );
 
-  TipTranslationItem? translationFor(String langCode) =>
-      translations.where((t) => t.langCode.toLowerCase() == langCode.toLowerCase()).firstOrNull;
+  TipTranslationItem? translationFor(String langCode) => translations
+      .where((t) => t.langCode.toLowerCase() == langCode.toLowerCase())
+      .firstOrNull;
 }
 
 class TipTranslationItem {
@@ -74,9 +79,14 @@ class TipTranslationItem {
   final String title;
   final String content;
 
-  const TipTranslationItem({required this.langCode, required this.title, required this.content});
+  const TipTranslationItem({
+    required this.langCode,
+    required this.title,
+    required this.content,
+  });
 
-  factory TipTranslationItem.fromJson(Map<String, dynamic> json) => TipTranslationItem(
+  factory TipTranslationItem.fromJson(Map<String, dynamic> json) =>
+      TipTranslationItem(
         langCode: json['langCode'] as String? ?? 'en',
         title: json['title'] as String? ?? '',
         content: json['content'] as String? ?? '',
@@ -103,12 +113,12 @@ class UpsertTipPayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'titleEn': titleEn,
-        'contentEn': contentEn,
-        'titleVi': titleVi,
-        'contentVi': contentVi,
-        'imageUrl': imageUrl,
-        'isFree': isFree,
-        'status': status,
-      };
+    'titleEn': titleEn,
+    'contentEn': contentEn,
+    'titleVi': titleVi,
+    'contentVi': contentVi,
+    'imageUrl': imageUrl,
+    'isFree': isFree,
+    'status': status,
+  };
 }

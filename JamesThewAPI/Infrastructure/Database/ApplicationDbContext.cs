@@ -61,5 +61,10 @@ public class ApplicationDbContext : DbContext
         {
             foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
         }
+
+        modelBuilder.Entity<PaymentTransaction>()
+            .HasIndex(p => p.PayPalOrderId)
+            .IsUnique()
+            .HasFilter("[PayPalOrderId] IS NOT NULL");
     }
 }

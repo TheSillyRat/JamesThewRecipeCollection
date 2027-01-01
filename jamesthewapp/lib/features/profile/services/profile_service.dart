@@ -1,4 +1,4 @@
-import '../../../core/network/base_client.dart';
+import '../../../services/network/base_client.dart';
 import '../models/profile_model.dart';
 
 class ProfileApiService {

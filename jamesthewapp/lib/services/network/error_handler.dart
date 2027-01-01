@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import 'api_exception.dart';
 
 class ErrorHandler {
@@ -8,10 +9,12 @@ class ErrorHandler {
     return switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        NetworkException(message: 'Network connection timeout. Please ensure JamesThewAPI is running.'),
-      DioExceptionType.connectionError =>
-        NetworkException(message: 'Cannot reach JamesThewAPI server. Check API connection.'),
+      DioExceptionType.receiveTimeout => NetworkException(
+        message: 'Network connection timeout. Please ensure JamesThewAPI is running.',
+      ),
+      DioExceptionType.connectionError => NetworkException(
+        message: 'Cannot reach JamesThewAPI server. Check API connection.',
+      ),
       DioExceptionType.cancel => ApiException(message: 'Request was cancelled'),
       DioExceptionType.badResponse => _fromResponse(error.response),
       _ => ApiException(message: 'Unexpected network error occurred'),
@@ -22,13 +25,34 @@ class ErrorHandler {
     final code = response?.statusCode;
     final msg = _extractMessage(response?.data);
     return switch (code) {
-      400 => BadRequestException(message: msg ?? 'Invalid request', statusCode: code),
-      401 => UnauthorizedException(message: msg ?? 'Please sign in to continue', statusCode: code),
-      403 => ForbiddenException(message: msg ?? 'Access denied', statusCode: code),
-      404 => NotFoundException(message: msg ?? 'Resource not found', statusCode: code),
-      409 => ApiException(message: msg ?? 'Conflict with current state', statusCode: code),
-      500 => ServerException(message: msg ?? 'Internal server error', statusCode: code),
-      _ => ApiException(message: msg ?? 'Request failed ($code)', statusCode: code),
+      400 => BadRequestException(
+        message: msg ?? 'Invalid request',
+        statusCode: code,
+      ),
+      401 => UnauthorizedException(
+        message: msg ?? 'Please sign in to continue',
+        statusCode: code,
+      ),
+      403 => ForbiddenException(
+        message: msg ?? 'Access denied',
+        statusCode: code,
+      ),
+      404 => NotFoundException(
+        message: msg ?? 'Resource not found',
+        statusCode: code,
+      ),
+      409 => ApiException(
+        message: msg ?? 'Conflict with current state',
+        statusCode: code,
+      ),
+      500 => ServerException(
+        message: msg ?? 'Internal server error',
+        statusCode: code,
+      ),
+      _ => ApiException(
+        message: msg ?? 'Request failed ($code)',
+        statusCode: code,
+      ),
     };
   }
 

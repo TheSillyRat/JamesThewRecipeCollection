@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import 'core/di/service_locator.dart';
 import 'core/events/announcement_sync_bus.dart';
 import 'core/router/app_router.dart';
@@ -38,16 +39,30 @@ class JamesThewApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: sl<LocaleProvider>()),
         ChangeNotifierProvider.value(value: sl<AuthProvider>()),
-        ChangeNotifierProvider(create: (_) => CatalogProvider(sl<CatalogApiService>())),
-        ChangeNotifierProvider(create: (_) => TipsProvider(sl<TipsApiService>())),
         ChangeNotifierProvider(
-          create: (_) => AnnouncementsProvider(sl<AnnouncementApiService>(), sl<AnnouncementSyncBus>()),
+          create: (_) => CatalogProvider(sl<CatalogApiService>()),
         ),
         ChangeNotifierProvider(
-          create: (_) => ContestAdminProvider(sl<ContestAdminApiService>(), sl<AnnouncementSyncBus>()),
+          create: (_) => TipsProvider(sl<TipsApiService>()),
         ),
         ChangeNotifierProvider(
-          create: (_) => ProfileProvider(sl<ProfileApiService>(), sl<AuthProvider>(), sl<LocaleProvider>()),
+          create: (_) => AnnouncementsProvider(
+            sl<AnnouncementApiService>(),
+            sl<AnnouncementSyncBus>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ContestAdminProvider(
+            sl<ContestAdminApiService>(),
+            sl<AnnouncementSyncBus>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProfileProvider(
+            sl<ProfileApiService>(),
+            sl<AuthProvider>(),
+            sl<LocaleProvider>(),
+          ),
         ),
       ],
       child: MaterialApp.router(

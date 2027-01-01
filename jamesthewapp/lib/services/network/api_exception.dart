@@ -13,7 +13,10 @@ class BadRequestException extends ApiException {
 }
 
 class UnauthorizedException extends ApiException {
-  UnauthorizedException({super.message = 'Unauthorized access or session expired', super.statusCode});
+  UnauthorizedException({
+    super.message = 'Unauthorized access or session expired',
+    super.statusCode,
+  });
 }
 
 class ForbiddenException extends ApiException {

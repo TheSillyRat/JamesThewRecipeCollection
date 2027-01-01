@@ -9,7 +9,10 @@ class AppInterceptor extends Interceptor {
   AppInterceptor({this.languageProvider, this.devUserIdProvider});
 
   @override
-  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     String? token;
     try {
       token = await _secureStorage.read(key: 'auth_token');

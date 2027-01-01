@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 
 abstract final class AppTheme {
-  static OutlineInputBorder _inputBorder(Color color, [double width = 1]) => OutlineInputBorder(
+  static OutlineInputBorder _inputBorder(Color color, [double width = 1]) =>
+      OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: color, width: width),
       );
@@ -41,7 +43,9 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
         ),
-        shape: const Border(bottom: BorderSide(color: AppColors.borderHairline)),
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.borderHairline),
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.bgSurface,
@@ -52,13 +56,27 @@ abstract final class AppTheme {
           side: const BorderSide(color: AppColors.borderHairline),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.borderHairline, thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.borderHairline,
+        thickness: 1,
+        space: 1,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.bgInputFill,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        hintStyle: GoogleFonts.beVietnamPro(fontSize: 13.5, color: AppColors.textMuted),
-        labelStyle: GoogleFonts.beVietnamPro(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        hintStyle: GoogleFonts.beVietnamPro(
+          fontSize: 13.5,
+          color: AppColors.textMuted,
+        ),
+        labelStyle: GoogleFonts.beVietnamPro(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textSecondary,
+        ),
         border: _inputBorder(AppColors.borderHairline),
         enabledBorder: _inputBorder(AppColors.borderHairline),
         focusedBorder: _inputBorder(AppColors.brandTerracotta, 1.5),
@@ -72,8 +90,13 @@ abstract final class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 13.5, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          textStyle: GoogleFonts.beVietnamPro(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -82,13 +105,21 @@ abstract final class AppTheme {
           backgroundColor: AppColors.bgSurface,
           side: const BorderSide(color: AppColors.borderStrong),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 13, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          textStyle: GoogleFonts.beVietnamPro(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.textPrimary,
-        contentTextStyle: GoogleFonts.beVietnamPro(color: AppColors.bgCanvas, fontSize: 13),
+        contentTextStyle: GoogleFonts.beVietnamPro(
+          color: AppColors.bgCanvas,
+          fontSize: 13,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -98,8 +129,14 @@ abstract final class AppTheme {
         unselectedItemColor: AppColors.textMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: GoogleFonts.beVietnamPro(fontSize: 11, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: GoogleFonts.beVietnamPro(fontSize: 11, fontWeight: FontWeight.w500),
+        selectedLabelStyle: GoogleFonts.beVietnamPro(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: GoogleFonts.beVietnamPro(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

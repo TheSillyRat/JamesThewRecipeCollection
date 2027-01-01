@@ -12,7 +12,10 @@ import 'package:provider/provider.dart';
 
 class _FakeAnnouncementService implements AnnouncementApiService {
   @override
-  Future<PagedResult<AnnouncementModel>> getAnnouncements({int page = 1, int pageSize = 20}) async {
+  Future<PagedResult<AnnouncementModel>> getAnnouncements({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     return const PagedResult<AnnouncementModel>(
       items: [],
       page: 1,
@@ -62,30 +65,33 @@ void main() {
     bus.dispose();
   });
 
-  test('AuthProvider.syncProfileUpdate propagates edited user fields globally', () async {
-    final auth = AuthProvider();
-    await auth.switchToUser(
-      const AuthUser(
-        id: 2,
-        fullName: 'Minh Anh Tran',
-        email: 'member@jamesthew.com',
-        role: 'Member',
-        preferredLang: 'en',
-        isActiveMember: true,
-        label: 'Active Member',
-      ),
-    );
+  test(
+    'AuthProvider.syncProfileUpdate propagates edited user fields globally',
+    () async {
+      final auth = AuthProvider();
+      await auth.switchToUser(
+        const AuthUser(
+          id: 2,
+          fullName: 'Minh Anh Tran',
+          email: 'member@jamesthew.com',
+          role: 'Member',
+          preferredLang: 'en',
+          isActiveMember: true,
+          label: 'Active Member',
+        ),
+      );
 
-    auth.syncProfileUpdate(
-      fullName: 'Minh Anh Chef',
-      avatarUrl: '/uploads/avatars/new.jpg',
-      preferredLang: 'vi',
-    );
+      auth.syncProfileUpdate(
+        fullName: 'Minh Anh Chef',
+        avatarUrl: '/uploads/avatars/new.jpg',
+        preferredLang: 'vi',
+      );
 
-    expect(auth.currentUser?.fullName, 'Minh Anh Chef');
-    expect(auth.currentUser?.avatarUrl, '/uploads/avatars/new.jpg');
-    expect(auth.currentUser?.preferredLang, 'vi');
-  });
+      expect(auth.currentUser?.fullName, 'Minh Anh Chef');
+      expect(auth.currentUser?.avatarUrl, '/uploads/avatars/new.jpg');
+      expect(auth.currentUser?.preferredLang, 'vi');
+    },
+  );
 
   test('LocaleProvider switches EN and VI strings cleanly', () async {
     final locale = LocaleProvider();
@@ -97,28 +103,33 @@ void main() {
     expect(locale.s.catalogTitle, 'Danh Mục Công Thức');
   });
 
-  testWidgets('PaywallUnlockCard renders \$10/mo and \$100/yr membership plans', (tester) async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<LocaleProvider>(create: (_) => LocaleProvider()),
-          ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
-        ],
-        child: const MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: PaywallUnlockCard(
-                title: 'Unlock Every Hotel Recipe',
-                subtitle: 'Protected on server.',
+  testWidgets(
+    'PaywallUnlockCard renders \$10/mo and \$100/yr membership plans',
+    (tester) async {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<LocaleProvider>(
+              create: (_) => LocaleProvider(),
+            ),
+            ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: PaywallUnlockCard(
+                  title: 'Unlock Every Hotel Recipe',
+                  subtitle: 'Protected on server.',
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('\$10 / mo'), findsOneWidget);
-    expect(find.text('\$100 / yr'), findsOneWidget);
-    expect(find.text('Unlock Every Hotel Recipe'), findsOneWidget);
-  });
+      expect(find.text('\$10 / mo'), findsOneWidget);
+      expect(find.text('\$100 / yr'), findsOneWidget);
+      expect(find.text('Unlock Every Hotel Recipe'), findsOneWidget);
+    },
+  );
 }

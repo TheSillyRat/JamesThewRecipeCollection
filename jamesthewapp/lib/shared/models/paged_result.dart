@@ -21,7 +21,9 @@ class PagedResult<T> {
   ) {
     final rawItems = json['items'] as List<dynamic>? ?? [];
     return PagedResult<T>(
-      items: rawItems.map((e) => fromItemJson(Map<String, dynamic>.from(e as Map))).toList(),
+      items: rawItems
+          .map((e) => fromItemJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
       page: (json['page'] as num?)?.toInt() ?? 1,
       pageSize: (json['pageSize'] as num?)?.toInt() ?? 10,
       totalCount: (json['totalCount'] as num?)?.toInt() ?? 0,

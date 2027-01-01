@@ -35,28 +35,36 @@ class UserProfileModel {
     required this.paymentHistory,
   });
 
-  factory UserProfileModel.fromJson(Map<String, dynamic> json) => UserProfileModel(
-        id: (json['id'] as num).toInt(),
-        fullName: json['fullName'] as String? ?? '',
-        email: json['email'] as String? ?? '',
-        phone: json['phone'] as String?,
-        city: json['city'] as String?,
-        bio: json['bio'] as String?,
-        avatarUrl: json['avatarUrl'] as String?,
-        preferredLang: json['preferredLang'] as String? ?? 'en',
-        role: json['role'] as String? ?? 'Member',
-        isActive: json['isActive'] as bool? ?? true,
-        isActiveMember: json['isActiveMember'] as bool? ?? false,
-        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-        myTipsCount: (json['myTipsCount'] as num?)?.toInt() ?? 0,
-        myRecipesCount: (json['myRecipesCount'] as num?)?.toInt() ?? 0,
-        currentSubscription: json['currentSubscription'] != null
-            ? SubscriptionSummaryModel.fromJson(Map<String, dynamic>.from(json['currentSubscription'] as Map))
-            : null,
-        paymentHistory: (json['paymentHistory'] as List<dynamic>? ?? [])
-            .map((e) => PaymentHistoryModel.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-      );
+  factory UserProfileModel.fromJson(
+    Map<String, dynamic> json,
+  ) => UserProfileModel(
+    id: (json['id'] as num).toInt(),
+    fullName: json['fullName'] as String? ?? '',
+    email: json['email'] as String? ?? '',
+    phone: json['phone'] as String?,
+    city: json['city'] as String?,
+    bio: json['bio'] as String?,
+    avatarUrl: json['avatarUrl'] as String?,
+    preferredLang: json['preferredLang'] as String? ?? 'en',
+    role: json['role'] as String? ?? 'Member',
+    isActive: json['isActive'] as bool? ?? true,
+    isActiveMember: json['isActiveMember'] as bool? ?? false,
+    createdAt:
+        DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+    myTipsCount: (json['myTipsCount'] as num?)?.toInt() ?? 0,
+    myRecipesCount: (json['myRecipesCount'] as num?)?.toInt() ?? 0,
+    currentSubscription: json['currentSubscription'] != null
+        ? SubscriptionSummaryModel.fromJson(
+            Map<String, dynamic>.from(json['currentSubscription'] as Map),
+          )
+        : null,
+    paymentHistory: (json['paymentHistory'] as List<dynamic>? ?? [])
+        .map(
+          (e) =>
+              PaymentHistoryModel.fromJson(Map<String, dynamic>.from(e as Map)),
+        )
+        .toList(),
+  );
 }
 
 class SubscriptionSummaryModel {
@@ -80,16 +88,20 @@ class SubscriptionSummaryModel {
     required this.isExpired,
   });
 
-  factory SubscriptionSummaryModel.fromJson(Map<String, dynamic> json) => SubscriptionSummaryModel(
-        id: (json['id'] as num).toInt(),
-        planCode: json['planCode'] as String? ?? '',
-        planName: json['planName'] as String? ?? '',
-        priceUsd: (json['priceUsd'] as num?)?.toDouble() ?? 0,
-        status: json['status'] as String? ?? '',
-        startDate: DateTime.tryParse(json['startDate'] as String? ?? '') ?? DateTime.now(),
-        endDate: DateTime.tryParse(json['endDate'] as String? ?? '') ?? DateTime.now(),
-        isExpired: json['isExpired'] as bool? ?? false,
-      );
+  factory SubscriptionSummaryModel.fromJson(
+    Map<String, dynamic> json,
+  ) => SubscriptionSummaryModel(
+    id: (json['id'] as num).toInt(),
+    planCode: json['planCode'] as String? ?? '',
+    planName: json['planName'] as String? ?? '',
+    priceUsd: (json['priceUsd'] as num?)?.toDouble() ?? 0,
+    status: json['status'] as String? ?? '',
+    startDate:
+        DateTime.tryParse(json['startDate'] as String? ?? '') ?? DateTime.now(),
+    endDate:
+        DateTime.tryParse(json['endDate'] as String? ?? '') ?? DateTime.now(),
+    isExpired: json['isExpired'] as bool? ?? false,
+  );
 }
 
 class PaymentHistoryModel {
@@ -115,7 +127,8 @@ class PaymentHistoryModel {
     required this.createdAt,
   });
 
-  factory PaymentHistoryModel.fromJson(Map<String, dynamic> json) => PaymentHistoryModel(
+  factory PaymentHistoryModel.fromJson(Map<String, dynamic> json) =>
+      PaymentHistoryModel(
         id: (json['id'] as num).toInt(),
         receiptCode: json['receiptCode'] as String? ?? '',
         method: json['method'] as String? ?? '',
@@ -124,7 +137,9 @@ class PaymentHistoryModel {
         cardBrand: json['cardBrand'] as String?,
         cardLast4: json['cardLast4'] as String?,
         status: json['status'] as String? ?? '',
-        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+        createdAt:
+            DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+            DateTime.now(),
       );
 }
 
@@ -146,11 +161,11 @@ class UpdateProfilePayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'fullName': fullName,
-        'phone': phone,
-        'city': city,
-        'bio': bio,
-        'avatarUrl': avatarUrl,
-        'preferredLang': preferredLang,
-      };
+    'fullName': fullName,
+    'phone': phone,
+    'city': city,
+    'bio': bio,
+    'avatarUrl': avatarUrl,
+    'preferredLang': preferredLang,
+  };
 }
