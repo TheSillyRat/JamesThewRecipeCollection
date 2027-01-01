@@ -84,7 +84,7 @@ public static class DbSeeder
         {
             Code = "monthly",
             NameEn = "Monthly Membership ($10/mo)",
-            NameVi = "Goi Thanh Vien Thang ($10/thang)",
+            NameVi = "Monthly Membership ($10/mo)", // Changed to English as requested
             PriceUsd = 10.00m,
             DurationDays = 30,
             IsActive = true
@@ -94,7 +94,7 @@ public static class DbSeeder
         {
             Code = "yearly",
             NameEn = "Yearly Membership ($100/yr)",
-            NameVi = "Goi Thanh Vien Nam ($100/nam)",
+            NameVi = "Yearly Membership ($100/yr)", // Changed to English as requested
             PriceUsd = 100.00m,
             DurationDays = 365,
             IsActive = true
