@@ -213,6 +213,26 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> refreshCurrentUser() async {
+    if (_client == null || _currentUser == null) return;
+    try {
+      final raw = await _client!.get('/dev-auth/personas');
+      if (raw is List) {
+        _devPersonas = raw
+            .map((e) => AuthUser.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+
+        final match = _devPersonas.where((u) => u.id == _currentUser!.id);
+        if (match.isNotEmpty) {
+          _currentUser = match.first;
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      debugPrint("Failed to refresh user: $e");
+    }
+  }
+
   Future<void> activateMembership({
     required SubscriptionPlan plan,
     required PaymentTransaction transaction,

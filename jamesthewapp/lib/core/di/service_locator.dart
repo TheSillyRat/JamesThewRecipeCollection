@@ -10,6 +10,7 @@ import '../../shared/providers/auth_provider.dart';
 import '../../shared/providers/locale_provider.dart';
 import '../../shared/services/media_upload_service.dart';
 import '../events/announcement_sync_bus.dart';
+import '../../features/subscription/data/repositories/payment_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -34,5 +35,8 @@ void setupServiceLocator() {
     ..registerLazySingleton(() => TipsApiService(sl<BaseClient>()))
     ..registerLazySingleton(() => ContestAdminApiService(sl<BaseClient>()))
     ..registerLazySingleton(() => AnnouncementApiService(sl<BaseClient>()))
-    ..registerLazySingleton(() => ProfileApiService(sl<BaseClient>()));
+    ..registerLazySingleton(() => ProfileApiService(sl<BaseClient>()))
+    ..registerLazySingleton<IPaymentRepository>(
+      () => PaymentRepository(sl<BaseClient>()),
+    );
 }
