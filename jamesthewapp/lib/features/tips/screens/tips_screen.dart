@@ -260,6 +260,47 @@ class _TipsScreenState extends State<TipsScreen> {
                 ),
               ),
             ),
+            if (state.isLoading && state.tips.isNotEmpty)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: LinearProgressIndicator(
+                    color: AppColors.brandTerracotta,
+                    minHeight: 2,
+                  ),
+                ),
+              ),
+            if (state.error != null && state.tips.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.statusDangerTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.statusDanger),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            state.error!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.uiBody(color: AppColors.statusDanger, fontSize: 12),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: state.loadNextPage,
+                          child: Text(s.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (state.isLoading && state.tips.isEmpty)
               const SliverFillRemaining(
                 child: Center(
@@ -284,20 +325,26 @@ class _TipsScreenState extends State<TipsScreen> {
               )
             else if (state.tips.isEmpty)
               SliverFillRemaining(
-                child: EditorialEmptyState(
-                  icon: Icons.lightbulb_outline_rounded,
-                  title: s.isVi
-                      ? 'Chưa có mẹo nấu ăn nào'
-                      : 'No cooking tips yet',
-                  message: s.isVi
-                      ? 'Hãy chia sẻ mẹo bếp đầu tiên của bạn với cộng đồng.'
-                      : 'Share your first kitchen shortcut with the community.',
-                  action: ElevatedButton.icon(
-                    onPressed: _openCreateTip,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(s.newTip),
-                  ),
-                ),
+                child: state.searchQuery.trim().isNotEmpty
+                    ? EditorialEmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: s.isVi ? 'Không tìm thấy mẹo nấu ăn' : 'No matching cooking tips',
+                        message: s.isVi
+                            ? 'Hãy thử thay đổi từ khóa hoặc bộ lọc phạm vi.'
+                            : 'Try adjusting your search keyword or scope filter.',
+                      )
+                    : EditorialEmptyState(
+                        icon: Icons.lightbulb_outline_rounded,
+                        title: s.isVi ? 'Chưa có mẹo nấu ăn nào' : 'No cooking tips yet',
+                        message: s.isVi
+                            ? 'Hãy chia sẻ mẹo bếp đầu tiên của bạn với cộng đồng.'
+                            : 'Share your first kitchen shortcut with the community.',
+                        action: ElevatedButton.icon(
+                          onPressed: _openCreateTip,
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: Text(s.newTip),
+                        ),
+                      ),
               )
             else
               SliverPadding(

@@ -58,26 +58,95 @@ public class CatalogService(ApplicationDbContext db, ICurrentUserService current
                 break;
         }
 
-        if (!string.IsNullOrWhiteSpace(searchQuery))
-        {
-            var q = searchQuery.Trim().ToLowerInvariant();
-            query = query.Where(r =>
-                r.Translations.Any(t => t.Title.ToLower().Contains(q) || t.Description.ToLower().Contains(q)) ||
-                r.Ingredients.Any(i => i.NameEn.ToLower().Contains(q) || (i.NameVi != null && i.NameVi.ToLower().Contains(q))));
-        }
+        var normalizedQuery = SearchRelevanceScorer.Normalize(searchQuery);
+        int totalCount;
+        List<Recipe> recipes;
 
-        var totalCount = await query.CountAsync(ct);
-        var recipes = await query
-            .OrderByDescending(r => r.CreatedAt)
-            .ThenByDescending(r => r.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Include(r => r.Category).ThenInclude(c => c.Translations)
-            .Include(r => r.Author)
-            .Include(r => r.Translations)
-            .Include(r => r.Ingredients)
-            .Include(r => r.Steps)
-            .ToListAsync(ct);
+        if (string.IsNullOrEmpty(normalizedQuery))
+        {
+            totalCount = await query.CountAsync(ct);
+            recipes = await query
+                .OrderByDescending(r => r.CreatedAt)
+                .ThenByDescending(r => r.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Include(r => r.Category).ThenInclude(c => c.Translations)
+                .Include(r => r.Author)
+                .Include(r => r.Translations)
+                .Include(r => r.Ingredients)
+                .Include(r => r.Steps)
+                .ToListAsync(ct);
+        }
+        else
+        {
+            // Project only fields required for scoring so locked ingredients and heavy includes are avoided.
+            var candidates = await query
+                .Select(r => new
+                {
+                    r.Id,
+                    r.CreatedAt,
+                    r.IsFree,
+                    Translations = r.Translations.Select(t => new { t.Title, t.Description }).ToList(),
+                    Ingredients = r.Ingredients
+                        .OrderBy(i => i.SortOrder)
+                        .Select(i => new { i.NameEn, i.NameVi })
+                        .ToList()
+                })
+                .ToListAsync(ct);
+
+            var ranked = candidates
+                .Select(c =>
+                {
+                    var isLocked = !c.IsFree && !hasPremium;
+                    var visibleIngredients = (isLocked ? c.Ingredients.Take(2) : c.Ingredients)
+                        .SelectMany(i => new string?[] { i.NameEn, i.NameVi });
+                    var score = SearchRelevanceScorer.ScoreRecipe(
+                        normalizedQuery,
+                        c.Translations.Select(t => t.Title),
+                        c.Translations.Select(t => t.Description),
+                        visibleIngredients);
+                    return new { c.Id, c.CreatedAt, Score = score };
+                })
+                .Where(x => x.Score > 0)
+                .OrderByDescending(x => x.Score)
+                .ThenByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
+                .ToList();
+
+            totalCount = ranked.Count;
+            var pageIds = ranked
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => x.Id)
+                .ToList();
+
+            if (pageIds.Count == 0)
+            {
+                return new PagedResultDto<RecipeCatalogItemDto>
+                {
+                    Items = [],
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
+            }
+
+            var loaded = await db.Recipes
+                .AsNoTracking()
+                .Where(r => pageIds.Contains(r.Id))
+                .Include(r => r.Category).ThenInclude(c => c.Translations)
+                .Include(r => r.Author)
+                .Include(r => r.Translations)
+                .Include(r => r.Ingredients)
+                .Include(r => r.Steps)
+                .ToListAsync(ct);
+
+            var byId = loaded.ToDictionary(r => r.Id);
+            recipes = pageIds
+                .Where(id => byId.ContainsKey(id))
+                .Select(id => byId[id])
+                .ToList();
+        }
 
         var items = recipes.Select(r =>
         {

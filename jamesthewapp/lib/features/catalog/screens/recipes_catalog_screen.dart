@@ -240,6 +240,47 @@ class _RecipesCatalogScreenState extends State<RecipesCatalogScreen> {
               ),
             ),
           ),
+          if (catalog.isLoading && catalog.recipes.isNotEmpty)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: LinearProgressIndicator(
+                  color: AppColors.brandTerracotta,
+                  minHeight: 2,
+                ),
+              ),
+            ),
+          if (catalog.error != null && catalog.recipes.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.statusDangerTint,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.statusDanger),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          catalog.error!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.uiBody(color: AppColors.statusDanger, fontSize: 12),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: catalog.loadNextPage,
+                        child: Text(s.retry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (catalog.isLoading && catalog.recipes.isEmpty)
             const SliverFillRemaining(
               child: Center(

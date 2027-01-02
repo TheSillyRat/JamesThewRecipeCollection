@@ -21,8 +21,6 @@ public class TipService(ApplicationDbContext db, ICurrentUserService currentUser
 
         var query = db.Tips
             .AsNoTracking()
-            .Include(t => t.Author)
-            .Include(t => t.Translations)
             .AsQueryable();
 
         var scopeNorm = (scope ?? "all").Trim().ToLowerInvariant();
@@ -48,20 +46,86 @@ public class TipService(ApplicationDbContext db, ICurrentUserService currentUser
                 break;
         }
 
-        if (!string.IsNullOrWhiteSpace(searchQuery))
-        {
-            var q = searchQuery.Trim().ToLowerInvariant();
-            query = query.Where(t => t.Translations.Any(tr =>
-                tr.Title.ToLower().Contains(q) || tr.Content.ToLower().Contains(q)));
-        }
+        var normalizedQuery = SearchRelevanceScorer.Normalize(searchQuery);
+        int totalCount;
+        List<Tip> tips;
 
-        var totalCount = await query.CountAsync(ct);
-        var tips = await query
-            .OrderByDescending(t => t.CreatedAt)
-            .ThenByDescending(t => t.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(ct);
+        if (string.IsNullOrEmpty(normalizedQuery))
+        {
+            totalCount = await query.CountAsync(ct);
+            tips = await query
+                .OrderByDescending(t => t.CreatedAt)
+                .ThenByDescending(t => t.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Include(t => t.Author)
+                .Include(t => t.Translations)
+                .ToListAsync(ct);
+        }
+        else
+        {
+            var candidates = await query
+                .Select(t => new
+                {
+                    t.Id,
+                    t.CreatedAt,
+                    t.IsFree,
+                    t.AuthorId,
+                    Translations = t.Translations.Select(tr => new { tr.Title, tr.Content }).ToList()
+                })
+                .ToListAsync(ct);
+
+            var ranked = candidates
+                .Select(c =>
+                {
+                    var isOwner = userId.HasValue && c.AuthorId == userId.Value;
+                    var isLocked = !c.IsFree && !hasPremium && !isOwner;
+                    var visibleContents = isLocked
+                        ? c.Translations.Select(tr => SearchRelevanceScorer.MakeTipSummaryPreview(tr.Content))
+                        : c.Translations.Select(tr => tr.Content);
+                    var score = SearchRelevanceScorer.ScoreTip(
+                        normalizedQuery,
+                        c.Translations.Select(tr => tr.Title),
+                        visibleContents);
+                    return new { c.Id, c.CreatedAt, Score = score };
+                })
+                .Where(x => x.Score > 0)
+                .OrderByDescending(x => x.Score)
+                .ThenByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
+                .ToList();
+
+            totalCount = ranked.Count;
+            var pageIds = ranked
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => x.Id)
+                .ToList();
+
+            if (pageIds.Count == 0)
+            {
+                return new PagedResultDto<TipDto>
+                {
+                    Items = [],
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
+            }
+
+            var loaded = await db.Tips
+                .AsNoTracking()
+                .Where(t => pageIds.Contains(t.Id))
+                .Include(t => t.Author)
+                .Include(t => t.Translations)
+                .ToListAsync(ct);
+
+            var byId = loaded.ToDictionary(t => t.Id);
+            tips = pageIds
+                .Where(id => byId.ContainsKey(id))
+                .Select(id => byId[id])
+                .ToList();
+        }
 
         return new PagedResultDto<TipDto>
         {
@@ -239,7 +303,7 @@ public class TipService(ApplicationDbContext db, ICurrentUserService currentUser
         var isLocked = !tip.IsFree && !hasPremium && !isOwner;
 
         var fullContent = tr?.Content ?? "";
-        var summary = fullContent.Length > 150 ? fullContent[..147].TrimEnd() + "..." : fullContent;
+        var summary = SearchRelevanceScorer.MakeTipSummaryPreview(fullContent);
         var words = fullContent.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
 
         return new TipDto
