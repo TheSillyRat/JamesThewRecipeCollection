@@ -3,6 +3,8 @@ import 'package:get_it/get_it.dart';
 import '../../features/announcements/services/announcement_service.dart';
 import '../../features/catalog/services/catalog_service.dart';
 import '../../features/contest_admin/services/contest_admin_service.dart';
+import '../../features/contests/services/contest_user_service.dart';
+import '../../features/feedback/services/feedback_service.dart';
 import '../../features/profile/services/profile_service.dart';
 import '../../features/tips/services/tip_service.dart';
 import '../../services/network/base_client.dart';
@@ -34,6 +36,8 @@ void setupServiceLocator() {
     ..registerLazySingleton(() => CatalogApiService(sl<BaseClient>()))
     ..registerLazySingleton(() => TipsApiService(sl<BaseClient>()))
     ..registerLazySingleton(() => ContestAdminApiService(sl<BaseClient>()))
+    ..registerLazySingleton(() => ContestUserApiService(sl<BaseClient>()))
+    ..registerLazySingleton(() => FeedbackApiService(sl<BaseClient>()))
     ..registerLazySingleton(() => AnnouncementApiService(sl<BaseClient>()))
     ..registerLazySingleton(() => ProfileApiService(sl<BaseClient>()))
     ..registerLazySingleton<IPaymentRepository>(

@@ -13,6 +13,7 @@ import '../../../shared/providers/locale_provider.dart';
 import '../../../shared/services/media_upload_service.dart';
 import '../../../shared/widgets/editorial_widgets.dart';
 import '../../../shared/widgets/premium_cta_button.dart';
+import '../../feedback/widgets/site_feedback_sheet.dart';
 import '../models/profile_model.dart';
 import '../providers/profile_provider.dart';
 
@@ -249,6 +250,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
                 const Divider(height: 1),
                 EditorialActionTile(
+                  icon: Icons.feedback_outlined,
+                  title: s.isVi ? 'Góp ý cho website' : 'Send Site Feedback',
+                  subtitle: s.isVi ? 'Gửi nhận xét và đề xuất cải thiện' : 'Share ideas or report issues',
+                  onTap: () => showSiteFeedbackSheet(context),
+                ),
+                const Divider(height: 1),
+                EditorialActionTile(
                   icon: Icons.switch_account_outlined,
                   title: s.roleSwitcher,
                   subtitle: s.isVi
@@ -279,12 +287,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 side: const BorderSide(color: AppColors.borderRoseSoft),
               ),
               onPressed: () async {
-                await auth.switchToGuest();
+                await auth.logout();
                 if (context.mounted) {
                   showSnack(
                     context,
                     s.isVi
-                        ? 'Đã chuyển sang chế độ Khách.'
+                        ? 'Đã đăng xuất về chế độ Khách.'
                         : 'Signed out to Guest mode.',
                   );
                 }
@@ -510,6 +518,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ? 'Xem quán quân chính thức & lưu trữ'
                     : 'View official winners & archive',
                 onTap: () => context.go('/announcements'),
+              ),
+              const Divider(height: 1),
+              EditorialActionTile(
+                icon: Icons.feedback_outlined,
+                title: s.isVi ? 'Góp ý cho website' : 'Send Site Feedback',
+                subtitle: s.isVi ? 'Gửi nhận xét và đề xuất cải thiện' : 'Share ideas or report issues',
+                onTap: () => showSiteFeedbackSheet(context),
               ),
               const Divider(height: 1),
               EditorialActionTile(

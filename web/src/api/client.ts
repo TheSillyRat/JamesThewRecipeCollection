@@ -2,14 +2,22 @@ import axios, { AxiosError } from 'axios';
 import type {
   AnnouncementDto,
   AnnounceWinnerRequest,
+  AuthResponseDto,
   CategoryDto,
   ContestAdminDto,
+  ContestEntryPublicDto,
   ContestEntryReviewDto,
+  CreateFeedbackRequest,
   DevPersona,
+  FeedbackItemDto,
+  FeedbackSummaryDto,
   JudgeEntryRequest,
   PagedResult,
+  PublicContestDto,
   RecipeCatalogItem,
   RecipeDetailDto,
+  RecipeFeedbackPageDto,
+  SubmitContestEntryRequest,
   TipDto,
   UpdateProfileRequest,
   UpsertContestRequest,
@@ -27,10 +35,16 @@ export const MEDIA_BASE_URL =
 
 let currentLang: 'en' | 'vi' = 'en';
 let currentDevUserId: number | null = null;
+let currentAccessToken: string | null = null;
 
-export function setApiRequestContext(opts: { lang?: 'en' | 'vi'; devUserId?: number | null }) {
+export function setApiRequestContext(opts: {
+  lang?: 'en' | 'vi';
+  devUserId?: number | null;
+  accessToken?: string | null;
+}) {
   if (opts.lang !== undefined) currentLang = opts.lang;
   if (opts.devUserId !== undefined) currentDevUserId = opts.devUserId;
+  if (opts.accessToken !== undefined) currentAccessToken = opts.accessToken;
 }
 
 export function resolveMediaUrl(path?: string | null): string {
@@ -94,13 +108,116 @@ http.interceptors.request.use((config) => {
   config.headers = config.headers ?? {};
   config.headers['Accept-Language'] = currentLang;
   config.headers['Accept'] = 'application/json';
-  if (currentDevUserId != null && currentDevUserId > 0) {
-    config.headers['X-Dev-User-Id'] = String(currentDevUserId);
-  } else {
+  if (currentAccessToken) {
+    config.headers['Authorization'] = `Bearer ${currentAccessToken}`;
     delete config.headers['X-Dev-User-Id'];
+  } else {
+    delete config.headers['Authorization'];
+    if (currentDevUserId != null && currentDevUserId > 0) {
+      config.headers['X-Dev-User-Id'] = String(currentDevUserId);
+    } else {
+      delete config.headers['X-Dev-User-Id'];
+    }
   }
   return config;
 });
+
+export const authApi = {
+  register: async (payload: {
+    fullName: string;
+    email: string;
+    password: string;
+    preferredLang?: 'en' | 'vi';
+  }): Promise<AuthResponseDto> => {
+    const { data } = await http.post<AuthResponseDto>('/auth/register', {
+      ...payload,
+      deviceInfo: 'JamesThew Web',
+    });
+    return data;
+  },
+  login: async (payload: { email: string; password: string }): Promise<AuthResponseDto> => {
+    const { data } = await http.post<AuthResponseDto>('/auth/login', {
+      ...payload,
+      deviceInfo: 'JamesThew Web',
+    });
+    return data;
+  },
+  refresh: async (refreshToken: string): Promise<AuthResponseDto> => {
+    const { data } = await http.post<AuthResponseDto>('/auth/refresh', {
+      refreshToken,
+      deviceInfo: 'JamesThew Web',
+    });
+    return data;
+  },
+  logout: async (refreshToken?: string | null): Promise<void> => {
+    await http.post('/auth/logout', { refreshToken });
+  },
+  me: async (): Promise<DevPersona> => {
+    const { data } = await http.get<DevPersona>('/auth/me');
+    return data;
+  },
+};
+
+export const contestsApi = {
+  getContests: async (status = 'all'): Promise<PublicContestDto[]> => {
+    const { data } = await http.get<PublicContestDto[]>('/contests', { params: { status } });
+    return data;
+  },
+  getMyEntries: async (): Promise<ContestEntryPublicDto[]> => {
+    const { data } = await http.get<ContestEntryPublicDto[]>('/contests/my-entries');
+    return data;
+  },
+  submitEntry: async (
+    contestId: number,
+    payload: SubmitContestEntryRequest,
+  ): Promise<ContestEntryPublicDto> => {
+    const { data } = await http.post<ContestEntryPublicDto>(`/contests/${contestId}/entries`, payload);
+    return data;
+  },
+};
+
+export const feedbackApi = {
+  getRecipeFeedback: async (
+    recipeId: number,
+    page = 1,
+    pageSize = 10,
+  ): Promise<RecipeFeedbackPageDto> => {
+    const { data } = await http.get<RecipeFeedbackPageDto>(`/recipes/${recipeId}/feedback`, {
+      params: { page, pageSize },
+    });
+    return data;
+  },
+  createFeedback: async (payload: CreateFeedbackRequest): Promise<FeedbackItemDto> => {
+    const { data } = await http.post<FeedbackItemDto>('/feedback', payload);
+    return data;
+  },
+};
+
+export const adminFeedbackApi = {
+  list: async (params: {
+    targetType?: string;
+    recipeId?: number;
+    rating?: number;
+    replyStatus?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<PagedResult<FeedbackItemDto>> => {
+    const { data } = await http.get<PagedResult<FeedbackItemDto>>('/admin/feedback', { params });
+    return data;
+  },
+  summary: async (params?: { targetType?: string; recipeId?: number }): Promise<FeedbackSummaryDto> => {
+    const { data } = await http.get<FeedbackSummaryDto>('/admin/feedback/summary', { params });
+    return data;
+  },
+  reply: async (id: number, chefReply: string): Promise<FeedbackItemDto> => {
+    const { data } = await http.patch<FeedbackItemDto>(`/admin/feedback/${id}/reply`, { chefReply });
+    return data;
+  },
+  delete: async (id: number): Promise<void> => {
+    await http.delete(`/admin/feedback/${id}`);
+  },
+};
 
 export const devAuthApi = {
   getPersonas: async (): Promise<DevPersona[]> => {
@@ -239,7 +356,10 @@ export const profileApi = {
 };
 
 export const mediaApi = {
-  uploadImage: async (file: File, folder: 'tips' | 'avatars' | 'recipes' = 'tips'): Promise<string> => {
+  uploadImage: async (
+    file: File,
+    folder: 'tips' | 'avatars' | 'recipes' | 'contests' = 'tips',
+  ): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
     const { data } = await http.post<{ url: string }>('/media/upload', formData, {

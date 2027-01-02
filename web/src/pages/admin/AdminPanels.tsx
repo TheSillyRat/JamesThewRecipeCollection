@@ -23,11 +23,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { announcementsApi, catalogApi, contestAdminApi, extractApiError, tipsApi } from '../../api/client';
 import { useApp } from '../../contexts/AppContext';
 import type { ContestAdminDto, ContestEntryReviewDto, TipDto } from '../../types/api';
+import { AdminFeedbackPanel } from '../../components/admin/AdminFeedbackPanel';
 import { ConfirmDeleteModal, EditorialImage } from '../../components/ui/EditorialUi';
 import { TipFormModal } from '../../components/tips/TipFormModal';
 import { ContestFormModal } from '../../components/contests/ContestFormModal';
 
-export type AdminSectionId = 'overview' | 'recipes' | 'tips' | 'contests';
+export type AdminSectionId = 'overview' | 'recipes' | 'tips' | 'contests' | 'feedback';
 
 function parseJsonList(raw?: string | null): string[] {
   if (!raw?.trim()) return [];
@@ -1270,6 +1271,8 @@ export const AdminWorkspaceContent: React.FC<AdminWorkspaceProps> = ({
           )}
         </>
       )}
+
+      {section === 'feedback' && <AdminFeedbackPanel />}
 
       {/* Modals */}
       <TipFormModal

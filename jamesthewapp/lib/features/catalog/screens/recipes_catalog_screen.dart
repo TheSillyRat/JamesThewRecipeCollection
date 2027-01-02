@@ -6,6 +6,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/locale_provider.dart';
 import '../../../shared/widgets/editorial_widgets.dart';
+import '../../feedback/widgets/recipe_feedback_section.dart';
 import '../models/catalog_models.dart';
 import '../providers/catalog_provider.dart';
 
@@ -1288,6 +1289,7 @@ class _RecipeDetailSheetState extends State<_RecipeDetailSheet> {
                       );
                     }),
                   ],
+                  RecipeFeedbackSection(recipeId: detail.id),
                 ],
               ),
             ),

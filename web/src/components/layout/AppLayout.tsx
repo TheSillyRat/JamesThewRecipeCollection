@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ChevronDown, Shield } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { SiteFeedbackModal } from '../feedback/SiteFeedbackModal';
 import { SignatureSvg } from '../ui/EditorialUi';
 import { RoleSwitcherModal } from './RoleSwitcherModal';
 
 export const AppLayout: React.FC = () => {
+  const [siteFeedbackOpen, setSiteFeedbackOpen] = useState(false);
   const {
     lang,
     s,
@@ -36,6 +38,9 @@ export const AppLayout: React.FC = () => {
             </NavLink>
             <NavLink to="/tips" className={({ isActive }) => `jt-nav-link ${isActive ? 'is-active' : ''}`}>
               {s.navTips}
+            </NavLink>
+            <NavLink to="/contests" className={({ isActive }) => `jt-nav-link ${isActive ? 'is-active' : ''}`}>
+              {lang === 'vi' ? 'Cuộc thi' : 'Contests'}
             </NavLink>
             <NavLink
               to="/announcements"
@@ -151,10 +156,18 @@ export const AppLayout: React.FC = () => {
                 : 'Owner & Studio Contact: james@jamesthew.com · Studio Kitchen: 42 Xuan Thuy, HCMC · +84 28 3898 1204'}
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, fontSize: 13, fontWeight: 500 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, fontSize: 13, fontWeight: 500, alignItems: 'center' }}>
             <Link to="/recipes">{s.navAllRecipes}</Link>
             <Link to="/tips">{s.navTips}</Link>
+            <Link to="/contests">{lang === 'vi' ? 'Cuộc thi' : 'Contests'}</Link>
             <Link to="/announcements">{s.navAnnouncements}</Link>
+            <button
+              type="button"
+              onClick={() => setSiteFeedbackOpen(true)}
+              style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', font: 'inherit', color: 'var(--color-brand-terracotta)', fontWeight: 600 }}
+            >
+              {lang === 'vi' ? 'Góp ý website' : 'Site Feedback'}
+            </button>
             <Link to="/profile">{s.navMyKitchen}</Link>
             <Link to="/admin">{s.navAdminPortal}</Link>
           </div>
@@ -162,6 +175,7 @@ export const AppLayout: React.FC = () => {
       </footer>
 
       <RoleSwitcherModal />
+      <SiteFeedbackModal open={siteFeedbackOpen} onClose={() => setSiteFeedbackOpen(false)} />
 
       {toasts.length > 0 && (
         <div className="jt-toast-container" aria-live="polite">

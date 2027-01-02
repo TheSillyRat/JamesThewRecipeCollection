@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { catalogApi, extractApiError } from '../api/client';
 import { useApp } from '../contexts/AppContext';
 import type { RecipeIngredientDto } from '../types/api';
+import { RecipeFeedbackSection } from '../components/feedback/RecipeFeedbackSection';
 import { Badge, EditorialImage, EmptyState, PaywallCard } from '../components/ui/EditorialUi';
 
 function formatTimer(seconds: number): string {
@@ -353,6 +354,8 @@ export const RecipeDetailPage: React.FC = () => {
           </div>
         </section>
       )}
+
+      <RecipeFeedbackSection recipeId={detail.id} />
     </div>
   );
 };

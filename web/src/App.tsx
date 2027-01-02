@@ -8,6 +8,7 @@ import { RecipeDetailPage } from './pages/RecipeDetailPage';
 import { TipsHubPage } from './pages/TipsHubPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ContestsPage } from './pages/ContestsPage';
 import { AdminPortalPage } from './pages/admin/AdminPortalPage';
 
 const queryClient = new QueryClient({
@@ -30,9 +31,11 @@ export const App: React.FC = () => (
             <Route path="/recipes/:slug" element={<RecipeDetailPage />} />
             <Route path="/tips" element={<TipsHubPage />} />
             <Route path="/announcements" element={<AnnouncementsPage />} />
+            <Route path="/contests" element={<ContestsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/admin" element={<AdminPortalPage initialSection="overview" />} />
             <Route path="/admin/contests" element={<AdminPortalPage initialSection="contests" />} />
+            <Route path="/admin/feedback" element={<AdminPortalPage initialSection="feedback" />} />
             <Route path="*" element={<Navigate to="/recipes" replace />} />
           </Route>
         </Routes>

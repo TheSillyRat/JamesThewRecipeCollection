@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../services/network/base_client.dart';
+import '../../services/network/dio_interceptor.dart';
+import '../../features/auth/services/auth_service.dart';
 import '../../features/subscription/models/subscription_models.dart';
 
 class AuthUser {
@@ -74,19 +76,28 @@ class AuthProvider extends ChangeNotifier {
   static const _billingHistoryKey = 'jt_billing_history';
 
   BaseClient? _client;
+  AuthApiService? _authService;
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   AuthUser? _currentUser;
   List<AuthUser> _devPersonas = [];
   List<PaymentTransaction> _billingHistory = [];
   bool _isLoadingPersonas = false;
+  bool _isAuthBusy = false;
+  bool _isJwtSession = false;
   String? _error;
 
-  void attachClient(BaseClient client) => _client = client;
+  void attachClient(BaseClient client) {
+    _client = client;
+    _authService = AuthApiService(client);
+  }
 
   AuthUser? get currentUser => _currentUser;
   List<AuthUser> get devPersonas => List.unmodifiable(_devPersonas);
   List<PaymentTransaction> get billingHistory =>
       List.unmodifiable(_billingHistory);
   bool get isLoadingPersonas => _isLoadingPersonas;
+  bool get isAuthBusy => _isAuthBusy;
+  bool get isJwtSession => _isJwtSession;
   String? get error => _error;
 
   int? get currentUserId => _currentUser?.id;
@@ -118,19 +129,27 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final raw = await _client!.get('/dev-auth/personas');
-      if (raw is List) {
-        _devPersonas = raw
-            .map((e) => AuthUser.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList();
-      }
+      // 1. Try restoring an active JWT session first.
+      final restored = await _tryRestoreJwtSession();
 
-      final savedId = await _readSavedUserId();
-      if (savedId != null && savedId > 0) {
-        final match = _devPersonas.where((u) => u.id == savedId);
-        _currentUser = match.isNotEmpty ? match.first : null;
-      } else {
-        _currentUser = null;
+      // 2. Load dev personas in background for local dev switching.
+      try {
+        final raw = await _client!.get('/dev-auth/personas');
+        if (raw is List) {
+          _devPersonas = raw
+              .map((e) => AuthUser.fromJson(Map<String, dynamic>.from(e as Map)))
+              .toList();
+        }
+      } catch (_) {}
+
+      if (!restored) {
+        final savedId = await _readSavedUserId();
+        if (savedId != null && savedId > 0) {
+          final match = _devPersonas.where((u) => u.id == savedId);
+          _currentUser = match.isNotEmpty ? match.first : null;
+        } else {
+          _currentUser = null;
+        }
       }
 
       _billingHistory = await _readBillingHistory();
@@ -142,13 +161,116 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> _tryRestoreJwtSession() async {
+    if (_authService == null) return false;
+    try {
+      final token = await _secureStorage.read(key: AppInterceptor.accessTokenKey);
+      if (token == null || token.isEmpty) return false;
+
+      try {
+        final me = await _authService!.me();
+        _currentUser = AuthUser.fromJson(me);
+        _isJwtSession = true;
+        return true;
+      } catch (_) {
+        final refresh = await _secureStorage.read(key: AppInterceptor.refreshTokenKey);
+        if (refresh == null || refresh.isEmpty) {
+          await _clearTokens();
+          return false;
+        }
+        final refreshed = await _authService!.refresh(refresh);
+        await _saveTokens(refreshed.accessToken, refreshed.refreshToken);
+        _currentUser = AuthUser.fromJson(refreshed.user);
+        _isJwtSession = true;
+        return true;
+      }
+    } catch (_) {
+      await _clearTokens();
+      return false;
+    }
+  }
+
+  Future<AuthUser> login({required String email, required String password}) async {
+    if (_authService == null) throw Exception('Auth service is not ready.');
+    _isAuthBusy = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _clearTokens();
+      final res = await _authService!.login(email: email, password: password);
+      await _saveTokens(res.accessToken, res.refreshToken);
+      await _saveUserId(0);
+      _currentUser = AuthUser.fromJson(res.user);
+      _isJwtSession = true;
+      return _currentUser!;
+    } catch (e) {
+      _error = e.toString();
+      rethrow;
+    } finally {
+      _isAuthBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<AuthUser> register({
+    required String fullName,
+    required String email,
+    required String password,
+    String preferredLang = 'en',
+  }) async {
+    if (_authService == null) throw Exception('Auth service is not ready.');
+    _isAuthBusy = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _clearTokens();
+      final res = await _authService!.register(
+        fullName: fullName,
+        email: email,
+        password: password,
+        preferredLang: preferredLang,
+      );
+      await _saveTokens(res.accessToken, res.refreshToken);
+      await _saveUserId(0);
+      _currentUser = AuthUser.fromJson(res.user);
+      _isJwtSession = true;
+      return _currentUser!;
+    } catch (e) {
+      _error = e.toString();
+      rethrow;
+    } finally {
+      _isAuthBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      final refresh = await _secureStorage.read(key: AppInterceptor.refreshTokenKey);
+      if (refresh != null && refresh.isNotEmpty && _authService != null) {
+        await _authService!.logout(refresh);
+      }
+    } catch (_) {}
+    await _clearTokens();
+    await _saveUserId(0);
+    _currentUser = null;
+    _isJwtSession = false;
+    notifyListeners();
+  }
+
   Future<void> switchToGuest() async {
+    await _clearTokens();
+    _isJwtSession = false;
     _currentUser = null;
     notifyListeners();
     await _saveUserId(0);
   }
 
   Future<void> switchToUser(AuthUser user) async {
+    await _clearTokens();
+    _isJwtSession = false;
     _currentUser = user;
     notifyListeners();
     await _saveUserId(user.id);
@@ -175,6 +297,20 @@ class AuthProvider extends ChangeNotifier {
         .map((u) => u.id == updated.id ? updated : u)
         .toList();
     notifyListeners();
+  }
+
+  Future<void> _saveTokens(String access, String refresh) async {
+    try {
+      await _secureStorage.write(key: AppInterceptor.accessTokenKey, value: access);
+      await _secureStorage.write(key: AppInterceptor.refreshTokenKey, value: refresh);
+    } catch (_) {}
+  }
+
+  Future<void> _clearTokens() async {
+    try {
+      await _secureStorage.delete(key: AppInterceptor.accessTokenKey);
+      await _secureStorage.delete(key: AppInterceptor.refreshTokenKey);
+    } catch (_) {}
   }
 
   Future<int?> _readSavedUserId() async {

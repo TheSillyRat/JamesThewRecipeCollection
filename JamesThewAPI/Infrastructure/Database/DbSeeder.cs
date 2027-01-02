@@ -11,7 +11,10 @@ public static class DbSeeder
     public static async Task SeedAsync(ApplicationDbContext db)
     {
         if (await db.Users.AnyAsync())
+        {
+            await SeedFeedbackIfEmptyAsync(db);
             return;
+        }
 
         var now = DateTime.UtcNow;
 
@@ -771,6 +774,109 @@ public static class DbSeeder
 
         db.Announcements.AddRange(announcement1, announcement2);
         await db.SaveChangesAsync();
+
+        await SeedFeedbackIfEmptyAsync(db);
+    }
+
+    private static async Task SeedFeedbackIfEmptyAsync(ApplicationDbContext db)
+    {
+        if (await db.Feedbacks.AnyAsync())
+            return;
+
+        var now = DateTime.UtcNow;
+        var member = await db.Users.FirstOrDefaultAsync(u => u.Email == "member@jamesthew.com");
+        var marco = await db.Users.FirstOrDefaultAsync(u => u.Email == "marco@jamesthew.com");
+        var cavatelli = await db.Recipes.FirstOrDefaultAsync(r => r.Slug == "hand-rolled-ricotta-cavatelli");
+        var risotto = await db.Recipes.FirstOrDefaultAsync(r => r.Slug == "saffron-risotto-alla-milanese");
+        var carrotTonic = await db.Recipes.FirstOrDefaultAsync(r => r.Slug == "roasted-carrot-ginger-orange-tonic");
+
+        var items = new List<Feedback>();
+
+        if (cavatelli != null && member != null)
+        {
+            items.Add(new Feedback
+            {
+                TargetType = "Recipe",
+                RecipeId = cavatelli.Id,
+                UserId = member.Id,
+                Rating = 5,
+                Comment = "Rolled these with my niece on Sunday morning. Draining the ricotta overnight made the dough effortless to shape.",
+                ChefReply = "Overnight draining is the whole trick. Glad your family loved the texture.",
+                RepliedAt = now.AddDays(-1),
+                CreatedAt = now.AddDays(-2)
+            });
+        }
+
+        if (cavatelli != null)
+        {
+            items.Add(new Feedback
+            {
+                TargetType = "Recipe",
+                RecipeId = cavatelli.Id,
+                GuestName = "Lan Anh Pham",
+                GuestEmail = "lananh.guest@example.com",
+                Rating = 4,
+                Comment = "Great tomato sauce balance. Took about 5 minutes longer to boil because my dough pillows were thicker.",
+                CreatedAt = now.AddDays(-3)
+            });
+        }
+
+        if (risotto != null && marco != null)
+        {
+            items.Add(new Feedback
+            {
+                TargetType = "Recipe",
+                RecipeId = risotto.Id,
+                UserId = marco.Id,
+                Rating = 5,
+                Comment = "Steeping the saffron before toasting the Carnaroli gave the exact Milanese aroma and shine.",
+                ChefReply = "High praise from Milan. Thank you Marco!",
+                RepliedAt = now.AddDays(-2),
+                CreatedAt = now.AddDays(-4)
+            });
+        }
+
+        if (carrotTonic != null)
+        {
+            items.Add(new Feedback
+            {
+                TargetType = "Recipe",
+                RecipeId = carrotTonic.Id,
+                GuestName = "Quang Huy Le",
+                GuestEmail = "quanghuy.guest@example.com",
+                Rating = 3,
+                Comment = "Roasting worked nicely, though I halved the ginger for a milder morning glass.",
+                CreatedAt = now.AddDays(-5)
+            });
+        }
+
+        items.Add(new Feedback
+        {
+            TargetType = "Site",
+            GuestName = "Thu Ha Do",
+            GuestEmail = "thuha.guest@example.com",
+            Rating = 5,
+            Comment = "The bilingual EN/VI toggle and clear step timers make cooking on a phone super practical.",
+            CreatedAt = now.AddDays(-2)
+        });
+
+        if (member != null)
+        {
+            items.Add(new Feedback
+            {
+                TargetType = "Site",
+                UserId = member.Id,
+                Rating = 4,
+                Comment = "Would love a printable grocery checklist export alongside the recipe scaling controls.",
+                CreatedAt = now.AddDays(-6)
+            });
+        }
+
+        if (items.Count > 0)
+        {
+            db.Feedbacks.AddRange(items);
+            await db.SaveChangesAsync();
+        }
     }
 
     private static string HashPassword(string raw)

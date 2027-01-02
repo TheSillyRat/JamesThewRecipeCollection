@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { devAuthApi, extractApiError, setApiRequestContext } from '../api/client';
+import { authApi, devAuthApi, extractApiError, setApiRequestContext } from '../api/client';
 import { STRINGS, type AppStringSet, type LangCode } from '../locales/strings';
 import type { AnnouncementDto, DevPersona } from '../types/api';
 
 const LANG_KEY = 'jt_web_lang';
 const DEV_USER_KEY = 'jt_web_dev_user_id';
+const ACCESS_TOKEN_KEY = 'jt_web_access_token';
+const REFRESH_TOKEN_KEY = 'jt_web_refresh_token';
 
 interface ToastItem {
   id: number;
@@ -30,6 +32,10 @@ interface AppContextValue {
   hasPremiumAccess: boolean;
   isExpiredMember: boolean;
 
+  isJwtSession: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (payload: { fullName: string; email: string; password: string }) => Promise<void>;
+  logout: () => Promise<void>;
   switchToGuest: () => void;
   switchToUser: (user: DevPersona) => void;
   switchToAdmin: () => void;
@@ -71,6 +77,14 @@ function readInitialDevUserId(): number | null {
   }
 }
 
+function readStoredToken(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const queryClient = useQueryClient();
   const [lang, setLangState] = useState<LangCode>(readInitialLang);
@@ -78,6 +92,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loadingPersonas, setLoadingPersonas] = useState(false);
   const [personasError, setPersonasError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<DevPersona | null>(null);
+  const [isJwtSession, setIsJwtSession] = useState(false);
   const [roleModalOpen, setRoleModalOpen] = useState(false);
 
   const [liveAnnouncement, setLiveAnnouncement] = useState<AnnouncementDto | null>(null);
@@ -85,7 +100,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Synchronously keep axios headers updated
-  setApiRequestContext({ lang, devUserId: currentUser?.id ?? readInitialDevUserId() });
+  const initialAccessToken = readStoredToken(ACCESS_TOKEN_KEY);
+  setApiRequestContext({
+    lang,
+    accessToken: isJwtSession ? readStoredToken(ACCESS_TOKEN_KEY) : initialAccessToken,
+    devUserId: initialAccessToken ? null : (currentUser?.id ?? readInitialDevUserId()),
+  });
 
   const showToast = useCallback((message: string, isError = false) => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -109,44 +129,146 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [queryClient],
   );
 
+  const clearTokens = useCallback(() => {
+    setApiRequestContext({ accessToken: null });
+    try {
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const saveTokens = useCallback((accessToken: string, refreshToken: string) => {
+    setApiRequestContext({ accessToken, devUserId: null });
+    try {
+      localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+      localStorage.removeItem(DEV_USER_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const reloadPersonas = useCallback(async () => {
     setLoadingPersonas(true);
     setPersonasError(null);
     try {
+      let restoredJwt = false;
+      const savedAccess = readStoredToken(ACCESS_TOKEN_KEY);
+      if (savedAccess) {
+        setApiRequestContext({ accessToken: savedAccess, devUserId: null });
+        try {
+          const me = await authApi.me();
+          setCurrentUser(me);
+          setIsJwtSession(true);
+          restoredJwt = true;
+        } catch {
+          const savedRefresh = readStoredToken(REFRESH_TOKEN_KEY);
+          if (savedRefresh) {
+            try {
+              const refreshed = await authApi.refresh(savedRefresh);
+              saveTokens(refreshed.accessToken, refreshed.refreshToken);
+              setCurrentUser(refreshed.user);
+              setIsJwtSession(true);
+              restoredJwt = true;
+            } catch {
+              clearTokens();
+            }
+          } else {
+            clearTokens();
+          }
+        }
+      }
+
       const list = await devAuthApi.getPersonas();
       setPersonas(list);
-      const savedId = readInitialDevUserId();
-      if (savedId) {
-        const match = list.find((u) => u.id === savedId) ?? null;
-        setCurrentUser(match);
-        setApiRequestContext({ devUserId: match?.id ?? null });
+      if (!restoredJwt) {
+        const savedId = readInitialDevUserId();
+        if (savedId) {
+          const match = list.find((u) => u.id === savedId) ?? null;
+          setCurrentUser(match);
+          setApiRequestContext({ devUserId: match?.id ?? null, accessToken: null });
+        }
       }
     } catch (err) {
       setPersonasError(extractApiError(err));
     } finally {
       setLoadingPersonas(false);
     }
-  }, []);
+  }, [clearTokens, saveTokens]);
 
   useEffect(() => {
     void reloadPersonas();
   }, [reloadPersonas]);
 
-  const switchToGuest = useCallback(() => {
+  const login = useCallback(
+    async (email: string, password: string) => {
+      clearTokens();
+      const res = await authApi.login({ email, password });
+      saveTokens(res.accessToken, res.refreshToken);
+      setCurrentUser(res.user);
+      setIsJwtSession(true);
+      const pref: LangCode = res.user.preferredLang?.toLowerCase().startsWith('vi') ? 'vi' : 'en';
+      setLangState(pref);
+      setApiRequestContext({ lang: pref, accessToken: res.accessToken, devUserId: null });
+      queryClient.invalidateQueries();
+    },
+    [clearTokens, queryClient, saveTokens],
+  );
+
+  const register = useCallback(
+    async (payload: { fullName: string; email: string; password: string }) => {
+      clearTokens();
+      const res = await authApi.register({ ...payload, preferredLang: lang });
+      saveTokens(res.accessToken, res.refreshToken);
+      setCurrentUser(res.user);
+      setIsJwtSession(true);
+      queryClient.invalidateQueries();
+    },
+    [clearTokens, lang, queryClient, saveTokens],
+  );
+
+  const logout = useCallback(async () => {
+    const refresh = readStoredToken(REFRESH_TOKEN_KEY);
+    if (refresh) {
+      try {
+        await authApi.logout(refresh);
+      } catch {
+        // ignore network errors on logout
+      }
+    }
+    clearTokens();
+    setIsJwtSession(false);
     setCurrentUser(null);
-    setApiRequestContext({ devUserId: null });
+    setApiRequestContext({ devUserId: null, accessToken: null });
     try {
       localStorage.removeItem(DEV_USER_KEY);
     } catch {
       // ignore
     }
     queryClient.invalidateQueries();
-  }, [queryClient]);
+  }, [clearTokens, queryClient]);
+
+  const switchToGuest = useCallback(() => {
+    clearTokens();
+    setIsJwtSession(false);
+    setCurrentUser(null);
+    setApiRequestContext({ devUserId: null, accessToken: null });
+    try {
+      localStorage.removeItem(DEV_USER_KEY);
+    } catch {
+      // ignore
+    }
+    queryClient.invalidateQueries();
+  }, [clearTokens, queryClient]);
 
   const switchToUser = useCallback(
     (user: DevPersona) => {
+      clearTokens();
+      setIsJwtSession(false);
       setCurrentUser(user);
-      setApiRequestContext({ devUserId: user.id });
+      setApiRequestContext({ devUserId: user.id, accessToken: null });
       try {
         localStorage.setItem(DEV_USER_KEY, String(user.id));
       } catch {
@@ -154,7 +276,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       const pref: LangCode = user.preferredLang?.toLowerCase().startsWith('vi') ? 'vi' : 'en';
       setLangState(pref);
-      setApiRequestContext({ lang: pref, devUserId: user.id });
+      setApiRequestContext({ lang: pref, devUserId: user.id, accessToken: null });
       try {
         localStorage.setItem(LANG_KEY, pref);
       } catch {
@@ -162,7 +284,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       queryClient.invalidateQueries();
     },
-    [queryClient],
+    [clearTokens, queryClient],
   );
 
   const switchToAdmin = useCallback(() => {
@@ -244,6 +366,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isAdmin,
       hasPremiumAccess,
       isExpiredMember,
+      isJwtSession,
+      login,
+      register,
+      logout,
       switchToGuest,
       switchToUser,
       switchToAdmin,
@@ -271,6 +397,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isAdmin,
       hasPremiumAccess,
       isExpiredMember,
+      isJwtSession,
+      login,
+      register,
+      logout,
       switchToGuest,
       switchToUser,
       switchToAdmin,
