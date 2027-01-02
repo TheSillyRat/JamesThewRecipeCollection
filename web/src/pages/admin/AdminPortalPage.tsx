@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Gavel, LayoutDashboard, Lightbulb, Trophy, User } from 'lucide-react';
+import { BookOpen, Gavel, LayoutDashboard, Lightbulb, MessageSquare, Trophy, User } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogApi, contestAdminApi, tipsApi } from '../../api/client';
 import { useApp } from '../../contexts/AppContext';
@@ -60,6 +60,11 @@ export const AdminPortalPage: React.FC<{ initialSection?: AdminSectionId }> = ({
       label: isVi ? 'Cuộc thi & Chấm giải' : 'Contests & Judging',
       icon: <Gavel size={17} />,
       badge: contestsSummary.data?.length,
+    },
+    {
+      id: 'feedback',
+      label: isVi ? 'Phản hồi & Đánh giá' : 'Feedback',
+      icon: <MessageSquare size={17} />,
     },
   ];
 

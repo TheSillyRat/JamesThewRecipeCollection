@@ -12,6 +12,10 @@ import 'features/catalog/providers/catalog_provider.dart';
 import 'features/catalog/services/catalog_service.dart';
 import 'features/contest_admin/providers/contest_admin_provider.dart';
 import 'features/contest_admin/services/contest_admin_service.dart';
+import 'features/contests/providers/contest_user_provider.dart';
+import 'features/contests/services/contest_user_service.dart';
+import 'features/feedback/providers/feedback_provider.dart';
+import 'features/feedback/services/feedback_service.dart';
 import 'features/profile/providers/profile_provider.dart';
 import 'features/profile/services/profile_service.dart';
 import 'features/tips/providers/tips_provider.dart';
@@ -56,6 +60,12 @@ class JamesThewApp extends StatelessWidget {
             sl<ContestAdminApiService>(),
             sl<AnnouncementSyncBus>(),
           ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ContestUserProvider(sl<ContestUserApiService>()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => AdminFeedbackProvider(sl<FeedbackApiService>()),
         ),
         ChangeNotifierProvider(
           create: (_) => ProfileProvider(

@@ -1,7 +1,9 @@
 using JamesThewAPI.Bussiness.Common;
 using JamesThewAPI.Bussiness.DTOs.Announcements;
+using JamesThewAPI.Bussiness.DTOs.Auth;
 using JamesThewAPI.Bussiness.DTOs.Catalog;
 using JamesThewAPI.Bussiness.DTOs.Contests;
+using JamesThewAPI.Bussiness.DTOs.Feedback;
 using JamesThewAPI.Bussiness.DTOs.Profile;
 using JamesThewAPI.Bussiness.DTOs.Tips;
 
@@ -63,4 +65,33 @@ public interface IProfileService
 public interface IFileStorageService
 {
     Task<string> SaveImageAsync(IFormFile file, string folder, CancellationToken ct = default);
+}
+
+public interface IAuthService
+{
+    Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request, CancellationToken ct = default);
+    Task<AuthResponseDto> LoginAsync(LoginRequestDto request, CancellationToken ct = default);
+    Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto request, CancellationToken ct = default);
+    Task LogoutAsync(LogoutRequestDto request, CancellationToken ct = default);
+    Task<AuthUserDto> GetCurrentUserAsync(CancellationToken ct = default);
+}
+
+public interface IContestUserService
+{
+    Task<List<PublicContestDto>> GetContestsAsync(string? statusFilter, string lang, CancellationToken ct = default);
+    Task<PublicContestDto> GetContestByIdAsync(int id, string lang, CancellationToken ct = default);
+    Task<ContestEntryPublicDto> SubmitEntryAsync(int contestId, SubmitContestEntryRequestDto request, string lang, CancellationToken ct = default);
+    Task<List<ContestEntryPublicDto>> GetMyEntriesAsync(string lang, CancellationToken ct = default);
+}
+
+public interface IFeedbackService
+{
+    Task<RecipeFeedbackPageDto> GetRecipeFeedbackAsync(int recipeId, int page, int pageSize, string lang, CancellationToken ct = default);
+    Task<FeedbackItemDto> CreateFeedbackAsync(CreateFeedbackRequestDto request, string lang, CancellationToken ct = default);
+    Task<PagedResultDto<FeedbackItemDto>> GetAdminFeedbackAsync(
+        string? targetType, int? recipeId, int? rating, string? replyStatus, string? searchQuery,
+        int page, int pageSize, string lang, CancellationToken ct = default);
+    Task<FeedbackSummaryDto> GetAdminFeedbackSummaryAsync(string? targetType, int? recipeId, CancellationToken ct = default);
+    Task<FeedbackItemDto> ReplyFeedbackAsync(int id, ReplyFeedbackRequestDto request, string lang, CancellationToken ct = default);
+    Task DeleteFeedbackAsync(int id, CancellationToken ct = default);
 }

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../features/announcements/screens/announcements_screen.dart';
 import '../../features/catalog/screens/recipes_catalog_screen.dart';
-import '../../features/contest_admin/screens/contest_admin_screen.dart';
+import '../../features/contests/screens/contests_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/tips/providers/tips_provider.dart';
 import '../../features/tips/screens/tips_screen.dart';
@@ -51,7 +51,7 @@ GoRouter createAppRouter() {
             routes: [
               GoRoute(
                 path: '/contest-admin',
-                builder: (_, _) => const ContestAdminScreen(),
+                builder: (_, _) => const ContestsHubScreen(),
               ),
             ],
           ),

@@ -279,3 +279,113 @@ export interface UpdateProfileRequest {
   avatarUrl?: string | null;
   preferredLang: 'en' | 'vi';
 }
+
+export interface AuthResponseDto {
+  accessToken: string;
+  accessTokenExpiresAt: string;
+  refreshToken: string;
+  refreshTokenExpiresAt: string;
+  user: DevPersona;
+}
+
+export interface ContestWinnerSummaryDto {
+  winnerEntryId: number;
+  winnerDisplayName: string;
+  isGuestWinner: boolean;
+  winningDishTitle: string;
+  headline: string;
+  chefNotes: string;
+  totalScore?: number | null;
+  publishedAt: string;
+}
+
+export interface PublicContestDto {
+  id: number;
+  entryType: string;
+  status: string;
+  submissionStartAt: string;
+  submissionEndAt: string;
+  title: string;
+  description: string;
+  prizeInfo?: string | null;
+  entryCount: number;
+  canSubmit: boolean;
+  hasUserSubmitted: boolean;
+  resolvedLanguage: string;
+  isFallback: boolean;
+  winnerAnnouncement?: ContestWinnerSummaryDto | null;
+}
+
+export interface SubmitContestEntryRequest {
+  title: string;
+  ingredients?: string[] | null;
+  steps?: string[] | null;
+  tipContent?: string | null;
+  imageUrl?: string | null;
+  guestName?: string | null;
+  guestEmail?: string | null;
+  guestPhone?: string | null;
+}
+
+export interface ContestEntryPublicDto {
+  id: number;
+  contestId: number;
+  contestTitle: string;
+  entryType: string;
+  title: string;
+  participantName: string;
+  isGuest: boolean;
+  ingredients: string[];
+  steps: string[];
+  tipContent?: string | null;
+  imageUrl?: string | null;
+  tasteScore?: number | null;
+  creativityScore?: number | null;
+  presentationScore?: number | null;
+  totalScore?: number | null;
+  chefJudgeNotes?: string | null;
+  isWinner: boolean;
+  submittedAt: string;
+}
+
+export interface CreateFeedbackRequest {
+  targetType: 'Recipe' | 'Site';
+  recipeId?: number | null;
+  rating: number;
+  comment: string;
+  imageUrl?: string | null;
+  guestName?: string | null;
+  guestEmail?: string | null;
+}
+
+export interface FeedbackItemDto {
+  id: number;
+  targetType: string;
+  recipeId?: number | null;
+  recipeSlug?: string | null;
+  recipeTitle?: string | null;
+  userId?: number | null;
+  authorName: string;
+  authorEmail?: string | null;
+  isGuest: boolean;
+  rating: number;
+  comment: string;
+  imageUrl?: string | null;
+  chefReply?: string | null;
+  repliedAt?: string | null;
+  createdAt: string;
+}
+
+export interface FeedbackSummaryDto {
+  totalCount: number;
+  recipeFeedbackCount: number;
+  siteFeedbackCount: number;
+  unrepliedCount: number;
+  averageRating: number;
+  ratingBreakdown: Record<string, number>;
+}
+
+export interface RecipeFeedbackPageDto {
+  summary: FeedbackSummaryDto;
+  page: PagedResult<FeedbackItemDto>;
+}

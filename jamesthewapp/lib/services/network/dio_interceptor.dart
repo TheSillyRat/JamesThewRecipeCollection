@@ -2,6 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AppInterceptor extends Interceptor {
+  static const accessTokenKey = 'auth_token';
+  static const refreshTokenKey = 'refresh_token';
+
   final _secureStorage = const FlutterSecureStorage();
   final String Function()? languageProvider;
   final int? Function()? devUserIdProvider;
@@ -15,18 +18,21 @@ class AppInterceptor extends Interceptor {
   ) async {
     String? token;
     try {
-      token = await _secureStorage.read(key: 'auth_token');
+      token = await _secureStorage.read(key: accessTokenKey);
     } catch (_) {}
 
-    if (token != null && token.isNotEmpty) {
+    final hasBearer = token != null && token.isNotEmpty;
+    if (hasBearer) {
       options.headers['Authorization'] = 'Bearer $token';
-    }
-
-    final devUserId = devUserIdProvider?.call();
-    if (devUserId != null) {
-      options.headers['X-Dev-User-Id'] = '$devUserId';
-    } else {
       options.headers.remove('X-Dev-User-Id');
+    } else {
+      options.headers.remove('Authorization');
+      final devUserId = devUserIdProvider?.call();
+      if (devUserId != null) {
+        options.headers['X-Dev-User-Id'] = '$devUserId';
+      } else {
+        options.headers.remove('X-Dev-User-Id');
+      }
     }
 
     options.headers['Accept-Language'] = languageProvider?.call() ?? 'en';

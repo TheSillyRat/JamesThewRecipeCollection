@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../services/network/api_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../features/auth/screens/auth_sheet.dart';
 import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 
@@ -786,7 +787,7 @@ class EditorialEmptyState extends StatelessWidget {
   }
 }
 
-Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
+Future<void> showDevRoleSwitcherSheet(BuildContext context, {int initialTab = 0}) async {
   final auth = context.read<AuthProvider>();
   if (auth.devPersonas.isEmpty && !auth.isLoadingPersonas) {
     await auth.init();
@@ -797,155 +798,7 @@ Future<void> showDevRoleSwitcherSheet(BuildContext context) async {
     context: context,
     backgroundColor: AppColors.bgCanvas,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-    ),
-    builder: (ctx) => Consumer2<AuthProvider, LocaleProvider>(
-      builder: (_, authState, localeState, _) {
-        final s = localeState.s;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SheetDragHandle(),
-                const SizedBox(height: 14),
-                Text('DEV ROLE SWITCHER', style: AppTypography.kicker()),
-                const SizedBox(height: 4),
-                Text(s.roleSwitcher, style: AppTypography.serifLg()),
-                const SizedBox(height: 6),
-                Text(
-                  s.isVi
-                      ? 'Chuyển vai trò nhanh để kiểm thử Paywall (Guest/Hết hạn), Quyền sở hữu Mẹo (2 Thành viên), và Cổng Quản trị Cuộc thi (Admin).'
-                      : 'Switch roles instantly to test Server Paywall (Guest/Expired), Tip Ownership (2 Members), and Contest Admin.',
-                  style: AppTypography.uiBody(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.5,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _RoleTile(
-                  title: s.guestLabel,
-                  subtitle: s.isVi
-                      ? 'Chưa đăng nhập · Chỉ xem món FREE'
-                      : 'Unauthenticated · FREE items only, Paywall active',
-                  badge: 'GUEST',
-                  tone: EditorialBadgeTone.neutral,
-                  selected: authState.isGuest,
-                  onTap: () async {
-                    await authState.switchToGuest();
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
-                ),
-                const SizedBox(height: 8),
-                if (authState.isLoadingPersonas)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(
-                        color: AppColors.brandTerracotta,
-                      ),
-                    ),
-                  )
-                else
-                  ...authState.devPersonas.map((p) {
-                    final isAdmin = p.role.toLowerCase() == 'admin';
-                    final tone = isAdmin
-                        ? EditorialBadgeTone.terracotta
-                        : p.isActiveMember
-                        ? EditorialBadgeTone.free
-                        : EditorialBadgeTone.warning;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _RoleTile(
-                        title: p.fullName,
-                        subtitle: '${p.email} · ${p.label}',
-                        badge: isAdmin
-                            ? 'ADMIN'
-                            : p.isActiveMember
-                            ? 'ACTIVE'
-                            : 'EXPIRED',
-                        tone: tone,
-                        selected: authState.currentUserId == p.id,
-                        onTap: () async {
-                          await authState.switchToUser(p);
-                          await localeState.setLanguage(p.preferredLang);
-                          if (ctx.mounted) Navigator.pop(ctx);
-                        },
-                      ),
-                    );
-                  }),
-              ],
-            ),
-          ),
-        );
-      },
-    ),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    builder: (_) => AuthSheetContent(initialTab: initialTab),
   );
-}
-
-class _RoleTile extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String badge;
-  final EditorialBadgeTone tone;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _RoleTile({
-    required this.title,
-    required this.subtitle,
-    required this.badge,
-    required this.tone,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.brandTerracottaTint : AppColors.bgSurface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected
-                ? AppColors.brandTerracotta
-                : AppColors.borderHairline,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.uiBody(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: AppTypography.uiBody(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            EditorialBadge(label: badge, tone: tone),
-          ],
-        ),
-      ),
-    );
-  }
 }
