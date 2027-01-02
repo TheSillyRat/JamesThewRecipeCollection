@@ -7,7 +7,12 @@ import '../services/tip_service.dart';
 
 class TipsProvider extends ChangeNotifier {
   final TipsApiService _service;
-  TipsProvider(this._service);
+  final Duration debounceDuration;
+
+  TipsProvider(
+    this._service, {
+    this.debounceDuration = const Duration(milliseconds: 350),
+  });
 
   List<TipModel> _tips = [];
   int _page = 1;
@@ -21,8 +26,11 @@ class TipsProvider extends ChangeNotifier {
   String _scope = 'all';
   String _searchQuery = '';
   Timer? _debounce;
+  int _requestSeq = 0;
+  bool _disposed = false;
 
   List<TipModel> get tips => List.unmodifiable(_tips);
+  int get currentPage => _page;
   int get totalCount => _totalCount;
   bool get hasNextPage => _hasNextPage;
   bool get isLoading => _isLoading;
@@ -30,24 +38,32 @@ class TipsProvider extends ChangeNotifier {
   bool get isMutating => _isMutating;
   String? get error => _error;
   String get scope => _scope;
+  String get searchQuery => _searchQuery;
+
+  void _safeNotify() {
+    if (!_disposed) notifyListeners();
+  }
 
   Future<T> _mutate<T>(Future<T> Function() action) async {
     _isMutating = true;
-    notifyListeners();
+    _safeNotify();
     try {
       return await action();
     } finally {
       _isMutating = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
   Future<void> loadInitial({String? overrideScope}) async {
+    _debounce?.cancel();
     if (overrideScope != null) _scope = overrideScope;
+    final seq = ++_requestSeq;
     _isLoading = true;
+    _isLoadingMore = false;
     _error = null;
     _page = 1;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final result = await _service.getTips(
@@ -56,23 +72,32 @@ class TipsProvider extends ChangeNotifier {
         scope: _scope,
         searchQuery: _searchQuery,
       );
+      if (_disposed || seq != _requestSeq) return;
       _tips = List.of(result.items);
       _page = result.page;
       _totalCount = result.totalCount;
       _hasNextPage = result.hasNextPage;
     } catch (e) {
+      if (_disposed || seq != _requestSeq) return;
       _error = e.toString();
       _tips = [];
+      _page = 1;
+      _totalCount = 0;
+      _hasNextPage = false;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_disposed && seq == _requestSeq) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<void> loadNextPage() async {
     if (_isLoading || _isLoadingMore || !_hasNextPage) return;
+    final seq = _requestSeq;
     _isLoadingMore = true;
-    notifyListeners();
+    _error = null;
+    _safeNotify();
 
     try {
       final next = await _service.getTips(
@@ -81,20 +106,25 @@ class TipsProvider extends ChangeNotifier {
         scope: _scope,
         searchQuery: _searchQuery,
       );
+      if (_disposed || seq != _requestSeq) return;
       _tips.addAll(next.items);
       _page = next.page;
       _totalCount = next.totalCount;
       _hasNextPage = next.hasNextPage;
     } catch (e) {
+      if (_disposed || seq != _requestSeq) return;
       _error = e.toString();
     } finally {
-      _isLoadingMore = false;
-      notifyListeners();
+      if (!_disposed && seq == _requestSeq) {
+        _isLoadingMore = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<void> setScope(String newScope) async {
     if (_scope == newScope) return;
+    _debounce?.cancel();
     _scope = newScope;
     await loadInitial();
   }
@@ -102,7 +132,7 @@ class TipsProvider extends ChangeNotifier {
   void setSearchQuery(String query) {
     _searchQuery = query;
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), loadInitial);
+    _debounce = Timer(debounceDuration, loadInitial);
   }
 
   Future<TipModel> fetchFullTip(int id) => _service.getTipById(id);
@@ -133,6 +163,7 @@ class TipsProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _debounce?.cancel();
     super.dispose();
   }
